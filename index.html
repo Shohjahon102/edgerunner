@@ -1,78 +1,121 @@
 <!doctype html>
 <html lang="uz"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0a14">
 <title>Ildiz — SAT mock</title>
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b110d;--bark:#2b1f16;--moss:#6f8a3d;--lichen:#a9b58a;--rust:#c0702a;--txt:#e6e2d0;--red:#d9513c;--card:#131c15}
-*{box-sizing:border-box}html,body{margin:0;height:100%}
-body{background:radial-gradient(1200px 600px at 80% -10%,#1d2b1b,transparent),var(--bg);color:var(--txt);font:17px/1.55 Figtree,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-h1,h2,h3{font-family:'Young Serif',Georgia,serif;font-weight:400;margin:.2em 0}
-h1{font-size:clamp(2.4rem,9vw,4.4rem);color:var(--lichen);line-height:1}
-#roots{position:fixed;inset:auto 0 0 0;width:100%;height:42vh;z-index:0;pointer-events:none;opacity:.9}
-#app{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:20px 16px 120px}
-.card{background:var(--card);border:1px solid #2a3a27;border-radius:6px 22px 6px 22px;padding:18px;margin:14px 0}
+:root{--bg:#0e0a14;--card:#181122;--card2:#211733;--line:#33264a;--orange:#ff7a1a;--purple:#a78bfa;--slime:#9be15d;--txt:#efe9f7;--mute:#a79bbd;--red:#ff5a5a}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 500px at 90% -5%,#3a1f5e66,transparent),radial-gradient(700px 400px at 0% 100%,#ff7a1a14,transparent),var(--bg);color:var(--txt);font:17px/1.55 Figtree,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 0}
+h1,h2{font-family:Creepster,Georgia,serif;font-weight:400;letter-spacing:.04em;margin:.2em 0}
+h3{margin:.2em 0;font-weight:700}
+h1{font-size:clamp(3rem,13vw,5.2rem);color:var(--orange);line-height:1;text-shadow:0 0 24px #ff7a1a66}
+h2{font-size:1.9rem;color:var(--purple)}
+#deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#deco .moon{position:absolute;right:-30px;top:50px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3d6,#ffb55a);box-shadow:0 0 90px #ffb55a55;opacity:.85}
+#deco .bat{position:absolute;left:-60px;width:34px;fill:#4a2f6e;animation:fly 22s linear infinite,flap .35s ease-in-out infinite alternate}
+#deco .b1{top:12%}#deco .b2{top:24%;animation-duration:30s,.3s;animation-delay:-9s,0s;width:26px}#deco .b3{top:7%;animation-duration:38s,.4s;animation-delay:-20s,0s;width:22px}
+@keyframes fly{from{translate:0 0}to{translate:calc(100vw + 140px) 30px}}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.55)}}
+#roots{position:absolute;inset:auto 0 0 0;width:100%;height:38vh;opacity:.9}
+#app{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:20px 16px 140px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
 button,input,textarea{font:inherit;color:inherit}
-button{background:var(--moss);color:#0b110d;border:0;border-radius:4px 14px 4px 14px;padding:11px 18px;font-weight:600;cursor:pointer}
-button.g{background:transparent;color:var(--lichen);border:1px solid #3d5237}button.r{background:var(--rust)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
-input,textarea{width:100%;background:#0d150f;border:1px solid #34472f;border-radius:4px;padding:11px;margin:5px 0}
+button{background:var(--orange);color:#1a0d02;border:0;border-radius:14px;padding:12px 18px;font-weight:700;cursor:pointer}
+button.g{background:transparent;color:var(--purple);border:1px solid var(--line)}
+button.r{background:var(--red);color:#1a0505}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+input,textarea{width:100%;background:#120c1b;border:1px solid var(--line);border-radius:12px;padding:12px;margin:5px 0}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 140px}
-.opt{display:block;width:100%;text-align:left;background:#0d150f;color:var(--txt);border:1px solid #34472f;margin:8px 0;padding:13px;border-radius:4px 14px 4px 14px}
-.opt.on{border-color:var(--rust);background:#2b1f16}
-.q{white-space:pre-wrap}.bar{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;background:#0b110dee;padding:10px 0;border-bottom:1px solid #2a3a27}
-.time{font:600 1.5rem Figtree;font-variant-numeric:tabular-nums}.time.low{color:var(--red);animation:p 1s infinite}
+.sp{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.opt{display:block;width:100%;text-align:left;background:#120c1b;color:var(--txt);border:1px solid var(--line);margin:8px 0;padding:14px;border-radius:14px;font-weight:600}
+.opt.on{border-color:var(--orange);background:#2a1608}
+.q{white-space:pre-wrap}
+.bar{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;background:#0e0a14ee;padding:10px 0;border-bottom:1px solid var(--line)}
+.time{font:700 1.5rem Figtree;font-variant-numeric:tabular-nums;color:var(--slime)}.time.low{color:var(--red);animation:p 1s infinite}
 @keyframes p{50%{opacity:.5}}
-.nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.nav button{padding:7px 11px;background:#0d150f;color:var(--lichen);border:1px solid #34472f}.nav .done{background:#2b3a22}.nav .cur{outline:2px solid var(--rust)}
-table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:7px 5px;border-bottom:1px solid #24331f;text-align:left;vertical-align:top}
-.tag{padding:2px 8px;border-radius:10px;background:#2b3a22;font-size:.8rem}.tag.b{background:#5a1f17}
+.qn{display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:4px 0}
+.qn button{flex:0 0 auto;min-width:42px;padding:8px 10px;background:#120c1b;color:var(--purple);border:1px solid var(--line)}
+.qn .done{background:#2a1608;color:var(--orange);border-color:#5a3210}.qn .cur{outline:2px solid var(--orange)}
+.tag{padding:2px 10px;border-radius:10px;background:#1f3a14;color:var(--slime);font-size:.8rem}.tag.b{background:#4d1717;color:#ff9a9a}
+details summary{cursor:pointer;color:var(--mute)}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:none;justify-content:center;background:#120c1bf5;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(10px)}
+#nav .in{display:flex;gap:8px;width:100%;max-width:780px}
+#nav .in>button{flex:1}
+.tab{background:transparent!important;color:var(--mute)!important;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px!important;font-size:.78rem;border-radius:12px}
+.tab span{font-size:1.45rem;line-height:1}
+.tab.on{color:var(--orange)!important;background:#ff7a1a1a!important}
 .cf i{position:fixed;top:-10px;width:9px;height:14px;animation:f 3.5s linear forwards;z-index:9}
 @keyframes f{to{transform:translateY(105vh) rotate(720deg)}}
-@media(prefers-reduced-motion:reduce){.cf i,.time.low{animation:none}}
+@media(prefers-reduced-motion:reduce){.cf i,.time.low{animation:none}#deco .bat{animation:none;display:none}}
 </style></head><body>
+<div id="deco" aria-hidden="true">
+<div class="moon"></div>
+<svg class="bat b1" viewBox="0 0 32 16"><path d="M0 8Q6 0 12 6Q16 0 20 6Q26 0 32 8Q26 6 22 12Q18 8 16 14Q14 8 10 12Q6 6 0 8Z"/></svg>
+<svg class="bat b2" viewBox="0 0 32 16"><path d="M0 8Q6 0 12 6Q16 0 20 6Q26 0 32 8Q26 6 22 12Q18 8 16 14Q14 8 10 12Q6 6 0 8Z"/></svg>
+<svg class="bat b3" viewBox="0 0 32 16"><path d="M0 8Q6 0 12 6Q16 0 20 6Q26 0 32 8Q26 6 22 12Q18 8 16 14Q14 8 10 12Q6 6 0 8Z"/></svg>
 <svg id="roots" viewBox="0 0 800 340" preserveAspectRatio="xMidYMax slice" fill="none" stroke-linecap="round">
-<g stroke="#2b1f16" stroke-width="9"><path d="M-10 340C60 250 40 200 120 150S190 80 170 20"/><path d="M810 340C730 260 760 190 690 140S610 90 640 10"/><path d="M200 345C230 290 300 280 340 240S400 190 380 130"/><path d="M600 345C560 300 500 290 470 250S420 200 440 150"/></g>
-<g stroke="#3a2a1d" stroke-width="4"><path d="M120 150C160 150 190 130 230 140"/><path d="M690 140C650 150 620 130 580 150"/><path d="M340 240C300 230 250 240 210 220"/><path d="M470 250C510 240 560 250 590 230"/></g>
-<g stroke="#6f8a3d" stroke-width="2.5" opacity=".7"><path d="M60 250c10-10 20-6 24-18"/><path d="M130 150c8-12 20-10 26-22"/><path d="M740 255c-10-10-20-6-24-18"/><path d="M345 240c8-12 20-8 28-20"/></g></svg>
+<g stroke="#2a1b3d" stroke-width="9"><path d="M-10 340C60 250 40 200 120 150S190 80 170 20"/><path d="M810 340C730 260 760 190 690 140S610 90 640 10"/><path d="M200 345C230 290 300 280 340 240S400 190 380 130"/><path d="M600 345C560 300 500 290 470 250S420 200 440 150"/></g>
+<g stroke="#3a2556" stroke-width="4"><path d="M120 150C160 150 190 130 230 140"/><path d="M690 140C650 150 620 130 580 150"/><path d="M340 240C300 230 250 240 210 220"/><path d="M470 250C510 240 560 250 590 230"/></g>
+<g stroke="#ff7a1a" stroke-width="2.5" opacity=".55"><path d="M60 250c10-10 20-6 24-18"/><path d="M130 150c8-12 20-10 26-22"/><path d="M740 255c-10-10-20-6-24-18"/><path d="M345 240c8-12 20-8 28-20"/></g></svg>
+</div>
 <div id="app"></div>
+<nav id="nav"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-// ====== SOZLAMA: Supabase > Project Settings > API dan oling ======
+// ====== SOZLAMA ======
+const APP_NAME='Ildiz';   // <- sayt nomini shu yerda o'zgartiring
 const SB_URL='https://ztkxrekalsxngpnxdrpi.supabase.co', SB_KEY='sb_publishable_hNT66L7bIRmq5eqcm4kOxQ_wYC_79XS';
-// ==================================================================
+// =====================
 const sb=supabase.createClient(SB_URL,SB_KEY), $=s=>document.querySelector(s), app=$('#app');
+document.title=APP_NAME+' — SAT mock';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let me=null,A=null,off=0,tm=null,cur=0;
 const call=async(f,a)=>{const{data,error}=await sb.rpc(f,a);if(error)throw error;return data};
 const toast=m=>alert(m);
+const setNav=h=>{const n=$('#nav');n.innerHTML=h?`<div class=in>${h}</div>`:'';n.style.display=h?'flex':'none'};
+const tabs=(items,on)=>{setNav(items.map(i=>`<button class="tab ${i.id===on?'on':''}" data-n="${i.id}"><span>${i.ic}</span>${i.t}</button>`).join(''));
+  $('#nav').querySelectorAll('.tab').forEach(b=>b.onclick=()=>items.find(i=>i.id===b.dataset.n).go())};
 
 async function init(){
   const{data:{session}}=await sb.auth.getSession();
   if(!session) return login();
   const{data}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
   me=data; if(!me||!me.first_name) return profile();
-  me.role==='editor'?editor('mocks'):home();
+  me.role==='editor'?editor('mocks'):student('home');
 }
-function login(){app.innerHTML=`<h1>Ildiz</h1><p>SAT mock imtihon maydoni. Kirish uchun Google hisobingizdan foydalaning.</p><button id=g>Google bilan kirish</button>`;
+function login(){setNav('');app.innerHTML=`<div style="padding-top:8vh"><div style="font-size:3rem">🎃🕸️</div><h1>${esc(APP_NAME)}</h1><p style="color:var(--mute);max-width:32ch">SAT mock imtihon maydoni. Ildizlar qorong'uda ham chuqur o'sadi.</p><button id=g style="margin-top:12px">Google bilan kirish</button></div>`;
   $('#g').onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})}
-function profile(){app.innerHTML=`<h2>O'zingiz haqingizda</h2><div class=card><input id=f placeholder="Ism"><input id=l placeholder="Familiya"><input id=y type=number placeholder="Tug'ilgan yil (masalan 2008)"><button id=s>Saqlash</button></div>`;
+function profile(){setNav('');app.innerHTML=`<h2>O'zingiz haqingizda 👻</h2><div class=card><input id=f placeholder="Ism"><input id=l placeholder="Familiya"><input id=y type=number placeholder="Tug'ilgan yil (masalan 2008)"><button id=s style="width:100%;margin-top:6px">Saqlash</button></div>`;
   $('#s').onclick=async()=>{const y=+$('#y').value;if(!$('#f').value.trim()||!$('#l').value.trim()||y<1950||y>2020)return toast("Ism, familiya va to'g'ri yilni kiriting");
     try{await call('save_profile',{f:$('#f').value.trim(),l:$('#l').value.trim(),y});init()}catch(e){toast(e.message)}}}
 
+// ================= O'QUVCHI =================
+function student(tab){tab=tab||'home';
+  tabs([{id:'home',ic:'🏠',t:'Bosh sahifa',go:()=>student('home')},{id:'me',ic:'👻',t:'Profil',go:()=>student('me')}],tab);
+  tab==='me'?myProfile():home()}
+function myProfile(){
+  app.innerHTML=`<h2>Profil 👻</h2><div class=card><p style="margin:0 0 6px;color:var(--mute)">${esc(me.email||'')}</p>
+  <input id=f placeholder="Ism" value="${esc(me.first_name)}"><input id=l placeholder="Familiya" value="${esc(me.last_name)}"><input id=y type=number placeholder="Tug'ilgan yil" value="${esc(me.birth_year)}">
+  <button id=s style="width:100%;margin-top:6px">Saqlash</button></div><button class=g id=o style="width:100%">Chiqish</button>`;
+  $('#s').onclick=async()=>{const y=+$('#y').value;if(!$('#f').value.trim()||!$('#l').value.trim()||y<1950||y>2020)return toast("Ism, familiya va to'g'ri yilni kiriting");
+    try{await call('save_profile',{f:$('#f').value.trim(),l:$('#l').value.trim(),y});toast('Saqlandi');init()}catch(e){toast(e.message)}};
+  $('#o').onclick=async()=>{await sb.auth.signOut();me=null;init()}}
 async function home(){
   const{data:ms}=await sb.from('mocks').select('*').order('created_at',{ascending:false});
-  app.innerHTML=`<div class=row><h2>Salom, ${esc(me.first_name)}</h2><button class=g id=o style="flex:0 0 auto">Chiqish</button></div>
-  ${(ms||[]).map(m=>`<div class=card><h3>${esc(m.title)}</h3><p>English ${m.eng_min} daq · tanaffus 5 daq · Math ${m.math_min} daq</p>
+  app.innerHTML=`<h2>Salom, ${esc(me.first_name)} 🎃</h2>
+  ${(ms||[]).map(m=>`<div class=card><h3>🕯️ ${esc(m.title)}</h3><p style="color:var(--mute);margin:.3em 0 .8em">English ${m.eng_min} daq · tanaffus 5 daq · Math ${m.math_min} daq</p>
   <div class=row><input id=c${m.id} inputmode=numeric maxlength=6 placeholder="6 xonali kod"><button data-m=${m.id}>Boshlash</button></div></div>`).join('')||'<p>Hozircha e\'lon qilingan mock yo\'q.</p>'}`;
-  $('#o').onclick=async()=>{await sb.auth.signOut();init()};
   app.querySelectorAll('button[data-m]').forEach(b=>b.onclick=async()=>{
     try{const id=await call('start_attempt',{p_mock:+b.dataset.m,p_code:$('#c'+b.dataset.m).value.trim()});load(id)}catch(e){toast(e.message)}})}
 
+// ================= TEST =================
 async function load(id){
   const d=await call('get_attempt',{p:id}); off=d.now-Date.now();
   if(d.status==='blocked') return blocked(d.reason);
   if(d.status==='submitted') return finish();
-  A={id,...d,cur:0}; clearInterval(tm); tm=setInterval(tick,400); render(); watch()}
+  A={id,...d,cur:0}; cur=0; lastStage=null; clearInterval(tm); tm=setInterval(tick,400); render(); watch()}
 const now=()=>Date.now()+off, stage=()=>now()<A.eng_end?'en':now()<A.break_end?'br':'ma';
 let lastStage=null;
 function tick(){ if(!A)return; if(now()>=A.math_end){clearInterval(tm);return load(A.id)}
@@ -82,57 +125,58 @@ function tick(){ if(!A)return; if(now()>=A.math_end){clearInterval(tm);return lo
 function mq(){return A.qs.filter(q=>stage()==='en'?q.slot<=7:q.slot>7)}
 function render(){
   const s=stage(); lastStage=s;
-  if(s==='br'){app.innerHTML=`<div class=bar><b>Tanaffus</b><span class=time id=t></span></div><div class=card><h2>Dam oling</h2><p>Math moduli tanaffus tugagach o'zi boshlanadi. Saytni yopmang va boshqa ilovaga o'tmang.</p></div>`;return tick()}
+  if(s==='br'){setNav('');app.innerHTML=`<div class=bar><b>Tanaffus 🕯️</b><span class=time id=t></span></div><div class=card><h2>Dam oling</h2><p>Math moduli tanaffus tugagach o'zi boshlanadi. Saytni yopmang va boshqa ilovaga o'tmang.</p></div>`;return tick()}
   const qs=mq(),q=qs[cur],a=A.answers[q.slot]||'';
   app.innerHTML=`<div class=bar><b>${s==='en'?'English':'Math'} · ${cur+1}/${qs.length}</b><span class=time id=t></span></div>
-  <div class=nav>${qs.map((x,i)=>`<button data-i=${i} class="${A.answers[x.slot]?'done ':''}${i==cur?'cur':''}">${i+1}</button>`).join('')}</div>
-  <div class=card>${q.image?`<img src="${esc(q.image)}" style="max-width:100%">`:''}<div class=q>${esc(q.body)}</div>
-  ${q.options?q.options.map((o,i)=>`<button class="opt ${a==='ABCD'[i]?'on':''}" data-a=${'ABCD'[i]}>${'ABCD'[i]}) ${esc(o)}</button>`).join(''):`<input id=free placeholder="Javobingizni kiriting" value="${esc(a)}">`}</div>
-  <div class=row><button class=g id=pv>Orqaga</button><button class=g id=nx>Keyingi</button><button class=r id=fin>${s==='en'?'English ni yakunlash':'Testni yakunlash'}</button></div>`;
-  app.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render()});
+  <div class=qn>${qs.map((x,i)=>`<button data-i=${i} class="${A.answers[x.slot]?'done ':''}${i==cur?'cur':''}">${i+1}</button>`).join('')}</div>
+  <div class=card>${q.image?`<img src="${esc(q.image)}" style="max-width:100%;border-radius:10px">`:''}<div class=q>${esc(q.body)}</div>
+  ${q.options?q.options.map((o,i)=>`<button class="opt ${a==='ABCD'[i]?'on':''}" data-a=${'ABCD'[i]}>${'ABCD'[i]}) ${esc(o)}</button>`).join(''):`<input id=free placeholder="Javobingizni kiriting" value="${esc(a)}">`}</div>`;
+  setNav(`<button class=g id=pv>‹ Orqaga</button><button class=r id=fin>Yakunlash</button><button id=nx>Keyingi ›</button>`);
+  app.querySelectorAll('.qn button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render()});
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>save(q.slot,b.dataset.a));
   const fr=$('#free');if(fr){let h;fr.oninput=()=>{clearTimeout(h);h=setTimeout(()=>save(q.slot,fr.value.trim(),true),500)}}
   $('#pv').onclick=()=>{cur=Math.max(0,cur-1);render()};$('#nx').onclick=()=>{cur=Math.min(qs.length-1,cur+1);render()};
-     $('#fin').onclick=async()=>{if(!A)return;const id=A.id;if(!confirm("Modulni yakunlaysizmi? Qaytib bo'lmaydi."))return;try{await call('finish_module',{p:id});load(id)}catch(e){toast(e.message)}};
+  $('#fin').onclick=async()=>{if(!A)return;const id=A.id;if(!confirm(s==='en'?"English modulini yakunlaysizmi? Qaytib bo'lmaydi.":"Testni yakunlaysizmi? Qaytib bo'lmaydi."))return;try{await call('finish_module',{p:id});load(id)}catch(e){toast(e.message)}};
   tick()}
 async function save(slot,v,quiet){A.answers[slot]=v;if(!quiet)render();
   try{await call('save_answer',{p:A.id,s:slot,v})}catch(e){toast('Javob saqlanmadi: '+e.message)}}
 
 function watch(){const log=async k=>{if(!A)return;try{const r=await call('log_event',{p:A.id,k,info:navigator.userAgent.slice(0,80)});if(r==='blocked'){clearInterval(tm);blocked('Testdan chiqdingiz.')}}catch(e){}};
-    document.onvisibilitychange=()=>document.hidden&&log('hidden');window.onpagehide=()=>log('pagehide')}
-function blocked(r){A=null;document.onvisibilitychange=window.onblur=window.onpagehide=null;app.innerHTML=`<h2>Test bloklandi</h2><div class=card><p>${esc(r||'Testdan chiqish aniqlandi.')}</p><p>Natijangiz muharrirga yuborildi. Davom etish uchun muharrir blokni olib tashlashi kerak.</p></div>`}
-function finish(){A=null;document.onvisibilitychange=window.onblur=window.onpagehide=null;clearInterval(tm);
-  app.innerHTML=`<h1>Tabriklaymiz!</h1><div class=card><p>Mock topshirildi. Natija muharrirga yuborildi.</p></div><div class=cf></div>`;
-  const c=$('.cf');for(let i=0;i<60;i++){const e=document.createElement('i');e.style.cssText=`left:${Math.random()*100}vw;background:${['#6f8a3d','#c0702a','#a9b58a','#e6e2d0'][i%4]};animation-delay:${Math.random()*1.5}s`;c.appendChild(e)}}
+  document.onvisibilitychange=()=>document.hidden&&log('hidden');window.onpagehide=()=>log('pagehide')}
+function blocked(r){A=null;setNav('');document.onvisibilitychange=window.onpagehide=null;app.innerHTML=`<div style="padding-top:6vh"><div style="font-size:3rem">🦇</div><h2>Test bloklandi</h2><div class=card><p>${esc(r||'Testdan chiqish aniqlandi.')}</p><p>Natijangiz muharrirga yuborildi. Davom etish uchun muharrir blokni olib tashlashi kerak.</p></div></div>`}
+function finish(){A=null;setNav('');document.onvisibilitychange=window.onpagehide=null;clearInterval(tm);
+  app.innerHTML=`<div style="padding-top:6vh"><div style="font-size:3rem">👻</div><h1>Tabriklaymiz!</h1><div class=card><p>Mock topshirildi. Natija muharrirga yuborildi.</p></div><button id=hm style="width:100%">Bosh sahifaga</button></div><div class=cf></div>`;
+  $('#hm').onclick=()=>student('home');
+  const c=$('.cf');for(let i=0;i<60;i++){const e=document.createElement('i');e.style.cssText=`left:${Math.random()*100}vw;background:${['#ff7a1a','#a78bfa','#9be15d','#efe9f7'][i%4]};animation-delay:${Math.random()*1.5}s`;c.appendChild(e)}}
 
-// ================= EDITOR =================
+// ================= MUHARRIR =================
 async function editor(tab){
-  app.innerHTML=`<div class=row><h2>Muharrir paneli</h2><button class=g id=o style="flex:0 0 auto">Chiqish</button></div>
-  <div class=row><button class="${tab=='mocks'?'':'g'}" data-t=mocks>Mocklar</button><button class="${tab=='res'?'':'g'}" data-t=res>Natijalar</button><button class="${tab=='bank'?'':'g'}" data-t=bank>Savollar</button></div><div id=b></div>`;
-  $('#o').onclick=async()=>{await sb.auth.signOut();init()};
-  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>editor(b.dataset.t));
+  tabs([{id:'mocks',ic:'🎃',t:'Mocklar',go:()=>editor('mocks')},{id:'res',ic:'🏆',t:'Natijalar',go:()=>editor('res')},{id:'bank',ic:'📚',t:'Savollar',go:()=>editor('bank')}],tab);
+  app.innerHTML=`<div class=sp><h2>Muharrir paneli</h2><button class=g id=o style="flex:0 0 auto">Chiqish</button></div><div id=b></div>`;
+  $('#o').onclick=async()=>{await sb.auth.signOut();me=null;init()};
   ({mocks:tMocks,res:tRes,bank:tBank})[tab]()}
 async function tMocks(){
   const{data:ms}=await sb.from('mocks').select('*, mock_codes(code)').order('created_at',{ascending:false});
   const{data:st}=await sb.from('settings').select('v').eq('k','security').single();
-  $('#b').innerHTML=`<div class=card><h3>Yangi mock e'lon qilish</h3><input id=t placeholder="Nomi (masalan: Dekabr mock)"><div class=row><input id=e type=number value=15 placeholder="English daq"><input id=m type=number value=25 placeholder="Math daq"></div><button id=mk>E'lon qilish va kod yaratish</button></div>
-  ${(ms||[]).map(m=>`<div class=card><b>${esc(m.title)}</b><br>Boshlash kodi: <b style="font-size:1.6rem;color:var(--rust)">${esc(m.mock_codes?.code||m.mock_codes?.[0]?.code||'')}</b></div>`).join('')}
+  $('#b').innerHTML=`<div class=card><h3>Yangi mock e'lon qilish</h3><input id=t placeholder="Nomi (masalan: Dekabr mock)"><div class=row><input id=e type=number value=15 placeholder="English daq"><input id=m type=number value=25 placeholder="Math daq"></div><button id=mk style="width:100%;margin-top:6px">E'lon qilish va kod yaratish</button></div>
+  ${(ms||[]).map(m=>`<div class=card><b>${esc(m.title)}</b><br>Boshlash kodi: <b style="font-size:1.6rem;color:var(--orange)">${esc(m.mock_codes?.code||m.mock_codes?.[0]?.code||'')}</b></div>`).join('')}
   <div class=card><h3>Xavfsizlik (sahifadan chiqsa bloklash)</h3><p>Hozir: <b>${st?.v==='on'?'yoqilgan':'o\'chirilgan'}</b></p><button id=sec class=g>${st?.v==='on'?'O\'chirish':'Yoqish'}</button></div>`;
   $('#mk').onclick=async()=>{try{await call('create_mock',{t:$('#t').value.trim()||'Mock',e:+$('#e').value,m:+$('#m').value});tMocks()}catch(x){toast(x.message)}};
   $('#sec').onclick=async()=>{await call('editor_security',{val:st?.v==='on'?'off':'on'});tMocks()}}
 async function tRes(){
   const d=await call('editor_results');
-  $('#b').innerHTML=`<div class=card><button id=cp>Telegram uchun nusxa olish</button><div class=row style="margin-top:10px"><input id=idn type=number placeholder="Urinish ID"><button class=g id=ub>Blokni olish</button><button class=g id=rs>Qayta test berish</button></div></div>
-  <div class=card style="overflow-x:auto"><table><tr><th>ID<th>Ism<th>Holat<th>Eng<th>Math<th>Jami<th>Exp</tr>
-  ${d.map(r=>`<tr><td>${r.id}<td>${esc(r.first_name+' '+r.last_name)}<br><small>${esc(r.email)}</small><td><span class="tag ${r.status=='blocked'?'b':''}">${r.status}</span>${r.reason?`<br><small>${esc(r.reason)}</small>`:''}
-  <td>${r.eng??'-'}<td>${r.math??'-'}<td><b>${r.status=='submitted'?r.eng+r.math:'-'}</b><td>${r.exp7?'E✓ ':''}${r.exp17?'M✓':''}<tr><td colspan=7><details><summary>Dalil (${r.evidence.length})</summary><small>${r.evidence.map(e=>esc(e.t.slice(11,19)+' '+e.kind)).join('<br>')||'Hodisa yo\'q'}</small></details></tr>`).join('')}</table></div>`;
+  $('#b').innerHTML=`<div class=card><button id=cp style="width:100%">Telegram uchun nusxa olish</button><div class=row style="margin-top:10px"><input id=idn type=number placeholder="Urinish ID"><button class=g id=ub>Blokni olish</button><button class=g id=rs>Qayta test berish</button></div></div>
+  ${d.map(r=>`<div class=card><div class=sp><b>#${r.id} · ${esc(r.first_name+' '+r.last_name)}</b><span class="tag ${r.status=='blocked'?'b':''}">${esc(r.status)}</span></div>
+  <small style="color:var(--mute)">${esc(r.email)}</small>${r.reason?`<br><small>${esc(r.reason)}</small>`:''}
+  <p style="margin:8px 0 0">Eng <b>${r.eng??'-'}</b> · Math <b>${r.math??'-'}</b> · Jami <b>${r.status=='submitted'?r.eng+r.math:'-'}</b> ${r.exp7?'· E✓':''} ${r.exp17?'· M✓':''}</p>
+  <details><summary>Dalil (${r.evidence.length})</summary><small>${r.evidence.map(e=>esc(e.t.slice(11,19)+' '+e.kind)).join('<br>')||'Hodisa yo\'q'}</small></details></div>`).join('')||'<p>Hozircha natija yo\'q.</p>'}`;
   $('#cp').onclick=()=>{const t=d.filter(r=>r.status=='submitted').map((r,i)=>`${i+1}. ${r.first_name} ${r.last_name} — ${r.eng+r.math}/100 (Eng ${r.eng}/40, Math ${r.math}/60)`).join('\n');navigator.clipboard.writeText(t);toast('Nusxalandi')};
   $('#ub').onclick=async()=>{try{await call('editor_unblock',{p:+$('#idn').value});tRes()}catch(e){toast(e.message)}};
   $('#rs').onclick=async()=>{if(!confirm("Urinishni o'chirib, qayta test berasizmi?"))return;try{await call('editor_reset',{p:+$('#idn').value});tRes()}catch(e){toast(e.message)}}}
 async function tBank(){
   const{data}=await sb.from('questions').select('slot');const c={};(data||[]).forEach(r=>c[r.slot]=(c[r.slot]||0)+1);
   $('#b').innerHTML=`<div class=card><h3>Bankdagi savollar</h3><p>${[...Array(17)].map((_,i)=>`${i+1}-slot: <b>${c[i+1]||0}</b>`).join(' · ')}</p></div>
-  <div class=card><h3>JSON bilan qo'shish</h3><textarea id=j rows=8 placeholder='[{"slot":1,"body":"savol matni","options":["a","b","c","d"],"answer":"B"}]'></textarea><button id=im>Qo'shish</button><p><small>17-slot variantsiz: "options":null, "answer":"47". Rasm uchun "image_url".</small></p></div>`;
+  <div class=card><h3>JSON bilan qo'shish</h3><textarea id=j rows=8 placeholder='[{"slot":1,"body":"savol matni","options":["a","b","c","d"],"answer":"B"}]'></textarea><button id=im style="width:100%">Qo'shish</button><p><small>17-slot variantsiz: "options":null, "answer":"47". Rasm uchun "image_url".</small></p></div>`;
   $('#im').onclick=async()=>{try{const a=JSON.parse($('#j').value);const{error}=await sb.from('questions').insert(a);if(error)throw error;tBank()}catch(e){toast(e.message)}}}
 sb.auth.onAuthStateChange((e)=>{if(e==='SIGNED_IN'&&!me&&!A)init()});
 init();
