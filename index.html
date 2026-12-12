@@ -65,7 +65,7 @@ details summary{cursor:pointer;color:var(--mute)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // ====== SOZLAMA ======
-const APP_NAME='Ildiz';   // <- sayt nomini shu yerda o'zgartiring
+const APP_NAME='edgerunner';   // <- sayt nomini shu yerda o'zgartiring
 const SB_URL='https://ztkxrekalsxngpnxdrpi.supabase.co', SB_KEY='sb_publishable_hNT66L7bIRmq5eqcm4kOxQ_wYC_79XS';
 // =====================
 const sb=supabase.createClient(SB_URL,SB_KEY), $=s=>document.querySelector(s), app=$('#app');
@@ -85,7 +85,7 @@ async function init(){
   me=data; if(!me||!me.first_name) return profile();
   me.role==='editor'?editor('mocks'):student('home');
 }
-function login(){setNav('');app.innerHTML=`<div style="padding-top:8vh"><div style="font-size:3rem">🎃🕸️</div><h1>${esc(APP_NAME)}</h1><p style="color:var(--mute);max-width:32ch">SAT mock imtihon maydoni. Ildizlar qorong'uda ham chuqur o'sadi.</p><button id=g style="margin-top:12px">Google bilan kirish</button></div>`;
+function login(){setNav('');app.innerHTML=`<div style="padding-top:8vh"><div style="font-size:3rem">🎃🕸️</div><h1>${esc(APP_NAME)}</h1><p style="color:var(--mute);max-width:32ch">SAT bugundan boshlanadi. Chegarani o'zing belgilaysan.</p><button id=g style="margin-top:12px">Google bilan kirish</button></div>`;
   $('#g').onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})}
 function profile(){setNav('');app.innerHTML=`<h2>O'zingiz haqingizda 👻</h2><div class=card><input id=f placeholder="Ism"><input id=l placeholder="Familiya"><input id=y type=number placeholder="Tug'ilgan yil (masalan 2008)"><button id=s style="width:100%;margin-top:6px">Saqlash</button></div>`;
   $('#s').onclick=async()=>{const y=+$('#y').value;if(!$('#f').value.trim()||!$('#l').value.trim()||y<1950||y>2020)return toast("Ism, familiya va to'g'ri yilni kiriting");
