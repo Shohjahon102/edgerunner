@@ -93,13 +93,13 @@ function render(){
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>save(q.slot,b.dataset.a));
   const fr=$('#free');if(fr){let h;fr.oninput=()=>{clearTimeout(h);h=setTimeout(()=>save(q.slot,fr.value.trim(),true),500)}}
   $('#pv').onclick=()=>{cur=Math.max(0,cur-1);render()};$('#nx').onclick=()=>{cur=Math.min(qs.length-1,cur+1);render()};
-  $('#fin').onclick=async()=>{if(!confirm("Modulni yakunlaysizmi? Qaytib bo'lmaydi."))return;try{await call('finish_module',{p:A.id});load(A.id)}catch(e){toast(e.message)}};
+     $('#fin').onclick=async()=>{if(!A)return;const id=A.id;if(!confirm("Modulni yakunlaysizmi? Qaytib bo'lmaydi."))return;try{await call('finish_module',{p:id});load(id)}catch(e){toast(e.message)}};
   tick()}
 async function save(slot,v,quiet){A.answers[slot]=v;if(!quiet)render();
   try{await call('save_answer',{p:A.id,s:slot,v})}catch(e){toast('Javob saqlanmadi: '+e.message)}}
 
 function watch(){const log=async k=>{if(!A)return;try{const r=await call('log_event',{p:A.id,k,info:navigator.userAgent.slice(0,80)});if(r==='blocked'){clearInterval(tm);blocked('Testdan chiqdingiz.')}}catch(e){}};
-  document.onvisibilitychange=()=>document.hidden&&log('hidden');window.onblur=()=>log('blur');window.onpagehide=()=>log('pagehide')}
+    document.onvisibilitychange=()=>document.hidden&&log('hidden');window.onpagehide=()=>log('pagehide')}
 function blocked(r){A=null;document.onvisibilitychange=window.onblur=window.onpagehide=null;app.innerHTML=`<h2>Test bloklandi</h2><div class=card><p>${esc(r||'Testdan chiqish aniqlandi.')}</p><p>Natijangiz muharrirga yuborildi. Davom etish uchun muharrir blokni olib tashlashi kerak.</p></div>`}
 function finish(){A=null;document.onvisibilitychange=window.onblur=window.onpagehide=null;clearInterval(tm);
   app.innerHTML=`<h1>Tabriklaymiz!</h1><div class=card><p>Mock topshirildi. Natija muharrirga yuborildi.</p></div><div class=cf></div>`;
