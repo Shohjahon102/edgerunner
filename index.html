@@ -108,6 +108,11 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:7px 5px
 .lvbox{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 .lvbox>div{border:1px solid var(--line);border-radius:16px;padding:12px;background:#120c1b}
 @media(prefers-reduced-motion:reduce){.cf i,.time.low,.eye,.fog,.wisp,.glow,.card{animation:none}#deco .bat{animation:none;display:none}}
+.q.m{white-space:normal;line-height:1.55}.qt{margin:.35em 0}.katex{font-size:1.12em}.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.dt{border-collapse:collapse;margin:10px auto;font-size:.95rem;min-width:60%}.dt th,.dt td{border:1px solid #6b5a82;padding:6px 14px;text-align:center}.dt th{background:#2a1c3a;color:var(--orange2)}
+.plotbox{background:#120c1b;border:1px solid var(--line);border-radius:12px;padding:6px;margin:10px auto;max-width:420px}.plot{width:100%;height:auto;display:block}
+.opt.rv{cursor:default;position:relative}.opt.rv em{margin-left:auto;font-style:normal;font-size:.78rem;white-space:nowrap}.opt.rv.right{border-color:#4ade80;background:#0f2a1b}.opt.rv.wrong{border-color:#f43f5e;background:#2a0f17}
+.opt.rv.right em{color:#4ade80}.opt.rv.wrong em{color:#fb7185}
 </style></head><body>
 <div id="deco" aria-hidden="true">
 <div class="moon"></div>
@@ -161,6 +166,9 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:7px 5px
 <svg class="web l" viewBox="0 0 150 150" fill="none" stroke="#c9b6ff" stroke-width="1" aria-hidden="true"><path d="M0 0L150 0M0 0L135 60M0 0L100 100M0 0L60 135M0 0L0 150"/><path d="M30 0Q28 22 0 30M60 0Q55 50 0 60M90 0Q80 80 0 90M120 0Q104 104 0 120"/></svg>
 <svg class="web r" viewBox="0 0 150 150" fill="none" stroke="#c9b6ff" stroke-width="1" aria-hidden="true"><path d="M0 0L150 0M0 0L135 60M0 0L100 100M0 0L60 135M0 0L0 150"/><path d="M30 0Q28 22 0 30M60 0Q55 50 0 60M90 0Q80 80 0 90M120 0Q104 104 0 120"/></svg>
 <div id="ban"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" onerror="window.__katexFail=1">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onerror="window.__katexFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onerror="window.__katexFail=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // ====== SOZLAMA ======
@@ -254,7 +262,7 @@ async function home(){
   if(my!==viewNo)return;
   const M={};(tr||[]).forEach(t=>M[t.exam_id]=t);
   app.innerHTML=`<div class=sp><h2>Salom, ${esc(me.first_name)} 🎃</h2><span class=live-dot id=ld>jonli</span></div>`+((ex||[]).map(e=>{const t=M[e.id];let b,hot='';
-    if(t&&t.status==='submitted')b=t.result?resultCard(t.result):`<p class=mute>Mock topshirildi ✓ Natija muharrir e'lon qilganda shu yerda ko'rinadi.</p>`;
+    if(t&&t.status==='submitted')b=(t.result?resultCard(t.result):`<p class=mute>Mock topshirildi ✓ Natija muharrir e'lon qilganda shu yerda ko'rinadi.</p>`)+(e.analysis_open?`<button data-rv=${t.try_id} style="width:100%;margin-top:10px">🔍 Savollar tahlili</button>`:'');
     else if(t&&t.status==='blocked')b=`<p>🦇 Test bloklangan. Muharrir ko'rib chiqadi, bu sahifa o'zi yangilanadi.</p>`;
     else if(t){b=`<p class=mute>Test davom etmoqda.</p><button data-c=${t.try_id} style="width:100%">Davom etish ›</button>`;hot='hot'}
     else if(e.status==='open'){hot='hot';b=`<p class=mute style="margin:.2em 0 .8em">English ${e.eng_min} daq · tanaffus ${e.break_min} daq · Math ${e.math_min} daq</p><label>6 xonali kodni kiriting</label><input class=codebox id=c${e.id} inputmode=numeric pattern="[0-9]*" maxlength=6 autocomplete=off placeholder="······"><button data-s=${e.id} style="width:100%;margin-top:10px" disabled>Boshlash 🕯️</button>`}
@@ -265,6 +273,7 @@ async function home(){
     inp.onkeydown=e=>{if(e.key==='Enter'&&!btn.disabled)btn.click()}});
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const e=(ex||[]).find(x=>x.id==b.dataset.s);intro(e,$('#c'+b.dataset.s).value.trim())});
   app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>load(+b.dataset.c));
+  app.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>review(+b.dataset.rv,()=>student('home')));
   if(!chans.length){const r=debounce(()=>{if(!T&&$('#ld'))home()},400);
     const c=listen('st-home',[{table:'exams'},{table:'try_signal'},{table:'notices',event:'INSERT'}],(t,p)=>{if(t==='notices')banner(p.new.body);else r()});
     c.subscribe(s=>{const l=$('#ld');if(l)l.classList.toggle('off',s!=='SUBSCRIBED')})}}
@@ -308,9 +317,10 @@ function render(){
   const q=qs[cur],a=T.answers[q.pos]||'',fl=flags.has(q.pos);
   app.innerHTML=`<div class=bar><div class=sp><b>${s==='en'?'English':'Math'} · ${cur+1}/${qs.length}</b><span class=time id=t></span></div><div class=candle id=cd><i></i></div></div>
   <div class=qn>${qs.map((x,i)=>`<button data-i=${i} class="${T.answers[x.pos]?'done ':''}${flags.has(x.pos)?'flag ':''}${i==cur?'cur':''}">${i+1}</button>`).join('')}</div>
-  <div class=card>${q.image?`<img src="${esc(q.image)}" alt="" style="max-width:100%;border-radius:10px;margin-bottom:8px">`:''}<div class=q>${fmt(q.body)}</div>
-  ${q.options?q.options.map((o,i)=>`<button class="opt ${a==='ABCD'[i]?'on':''}" data-a=${'ABCD'[i]}><b>${'ABCD'[i]}</b><span>${fmt(o)}</span></button>`).join(''):`<label style="margin-top:10px">Javobingizni yozing (butun son)</label><input id=free inputmode=decimal placeholder="Javob" value="${esc(a)}" autocomplete=off>`}
+  <div class=card>${q.image?`<img src="${esc(q.image)}" alt="" style="max-width:100%;border-radius:10px;margin-bottom:8px">`:''}<div class="q m">${qhtml(q.body)}</div>
+  ${q.options?q.options.map((o,i)=>`<button class="opt ${a==='ABCD'[i]?'on':''}" data-a=${'ABCD'[i]}><b>${'ABCD'[i]}</b><span>${ohtml(o)}</span></button>`).join(''):`<label style="margin-top:10px">Javobingizni yozing (butun son)</label><input id=free inputmode=decimal placeholder="Javob" value="${esc(a)}" autocomplete=off>`}
   <button class="g s" id=fg style="margin-top:8px">${fl?'🚩 Belgi olib tashlash':'🏳️ Keyin qaytish uchun belgilash'}</button></div>`;
+  typeset(app);
   setNav(`<button class=g id=pv>‹</button><button class=r id=fin>${s==='en'?'English tugadi':'Yakunlash'}</button><button id=nx>Keyingi ›</button>`);
   app.querySelectorAll('.qn button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render()});
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>save(q.pos,a===b.dataset.a?'':b.dataset.a));
@@ -337,6 +347,67 @@ function blocked(r,id){const keep=id;clearInterval(tm);T=null;unsub();document.o
 function done(){clearInterval(tm);T=null;unsub();document.onvisibilitychange=window.onpagehide=null;setNav('');
   app.innerHTML=`<div style="padding-top:5vh;text-align:center"><div style="font-size:3.2rem">👻</div><h1>Tabriklaymiz!</h1><div class=card><p>Mock topshirildi. Natijangiz muharrir e'lon qilganda ko'rinadi.</p></div><button id=hm style="width:100%">Bosh sahifaga</button></div>`;
   $('#hm').onclick=()=>student('home');confetti()}
+
+// ================= TAHLIL (talaba va muharrir uchun) =================
+async function review(tryId,back){
+  setNav('');app.innerHTML='<div class=card><p class=mute style="margin:0">Yuklanmoqda…</p></div>';
+  let d;try{d=await call('get_review',{p_try:tryId})}catch(x){fail(x);return back()}
+  const it=d.items||[],okN=it.filter(x=>x.ok).length;let flt='all';
+  const draw=()=>{
+    const list=it.filter(x=>flt==='all'||(flt==='bad'?!x.ok:x.ok));
+    const sec=(s)=>{const a=it.filter(x=>x.section===s);return `${a.filter(x=>x.ok).length}/${a.length}`};
+    app.innerHTML=`<div class=sp><h2>Tahlil 🔍</h2><button class="g s" id=bk>‹ Orqaga</button></div>
+    <div class=card><b>${esc(d.title||'')}</b><div class=stats style="margin-top:8px"><div class="stat g"><b>${okN}</b><span>to'g'ri</span></div><div class=stat><b>${it.length-okN}</b><span>xato</span></div><div class="stat p"><b>${sec('english')}</b><span>English</span></div><div class="stat p"><b>${sec('math')}</b><span>Math</span></div></div>
+    <div class=row style="margin-top:8px"><button class="${flt==='all'?'':'g'} s" data-f=all>Hammasi</button><button class="${flt==='bad'?'':'g'} s" data-f=bad>❌ Xatolar</button><button class="${flt==='good'?'':'g'} s" data-f=good>✅ To'g'ri</button></div></div>
+    ${list.map(x=>{const mine=x.mine,sp=!x.options;
+      const opts=x.options?x.options.map((o,i)=>{const L='ABCD'[i],right=x.answer===L,pick=mine===L;return `<div class="opt rv ${right?'right':''} ${pick&&!right?'wrong':''}"><b>${L}</b><span>${ohtml(o)}</span><em>${right?'✓ to\'g\'ri':''}${pick&&!right?'✗ sizniki':''}${pick&&right?' · sizniki':''}</em></div>`}).join(''):
+        `<div class="opt rv ${x.ok?'right':'wrong'}"><span>Sizning javobingiz: <b>${mine?esc(mine):'— yozilmagan —'}</b></span></div>${x.ok?'':`<div class="opt rv right"><span>To'g'ri javob: <b>${esc(x.answer)}</b></span></div>`}`;
+      return `<div class=card><div class=sp><span><b>${x.section==='english'?'English':'Math'} · ${x.pos}</b> <span class="mute sm">${esc(DN[x.domain]||x.domain||'')}</span></span><span class="tag ${x.ok?'':'b'}">${x.ok?'✓ to\'g\'ri':(mine?'✗ xato':'— javobsiz')}</span></div>
+      <div class="q m" style="margin-top:8px">${qhtml(x.body)}</div>${opts}${x.mine==null&&x.options?'<p class="mute sm" style="margin:4px 0 0">Bu savolga javob belgilanmagan.</p>':''}</div>`}).join('')||'<p class=mute>Bu bo\'limda savol yo\'q.</p>'}
+    <button id=bk2 style="width:100%;margin:8px 0 80px">‹ Orqaga</button>`;
+    typeset(app);$('#bk').onclick=$('#bk2').onclick=back;app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{flt=b.dataset.f;draw();scrollTo(0,0)})};
+  draw()}
+// ====== SAT shaklidagi savol ko'rinishi: KaTeX + jadval + grafik ======
+const hasTex=s=>/\\\(|\\\[/.test(s||'');
+function plotSVG(o){
+  const W=360,H=300,P=34,sx=v=>P+(v-X0)/(X1-X0)*(W-2*P),sy=v=>H-P-(v-Y0)/(Y1-Y0)*(H-2*P);
+  let X0,X1,Y0,Y1,g='',pts='',ln='';
+  if(o.t==='line'){const w=o.w||12;X0=-w;X1=w;Y0=-w;Y1=w}else{X0=0;X1=o.xmax;Y0=0;Y1=o.ymax}
+  const stepX=o.t==='line'?2:Math.max(1,Math.ceil((X1-X0)/9)),stepY=o.t==='line'?2:Math.max(1,Math.ceil((Y1-Y0)/8));
+  for(let x=Math.ceil(X0);x<=X1;x++){const maj=x%stepX===0;g+=`<line x1=${sx(x)} x2=${sx(x)} y1=${P} y2=${H-P} stroke="#8a7a99" stroke-opacity=${maj?.28:.1} />`;
+    if(maj&&x!==0)g+=`<text x=${sx(x)} y=${sy(Math.max(Y0,0))+13} text-anchor=middle font-size=10 fill="#c9bcd8">${x}</text>`}
+  for(let y=Math.ceil(Y0);y<=Y1;y++){const maj=y%stepY===0;g+=`<line y1=${sy(y)} y2=${sy(y)} x1=${P} x2=${W-P} stroke="#8a7a99" stroke-opacity=${maj?.28:.1} />`;
+    if(maj&&y!==0)g+=`<text x=${sx(Math.max(X0,0))-5} y=${sy(y)+3} text-anchor=end font-size=10 fill="#c9bcd8">${y}</text>`}
+  const ax=`<line x1=${P} x2=${W-P} y1=${sy(Math.max(Y0,0))} y2=${sy(Math.max(Y0,0))} stroke="#e9ddf5" stroke-width=1.6 /><line y1=${P} y2=${H-P} x1=${sx(Math.max(X0,0))} x2=${sx(Math.max(X0,0))} stroke="#e9ddf5" stroke-width=1.6 />
+  <text x=${W-P+4} y=${sy(Math.max(Y0,0))+4} font-size=12 fill="#e9ddf5" font-style=italic>${o.xl||'x'}</text><text x=${sx(Math.max(X0,0))+5} y=${P-6} font-size=12 fill="#e9ddf5" font-style=italic>${o.yl||'y'}</text>`;
+  // chiziqni ramka bilan kesish
+  const pa=[[X0,o.m*X0+o.b],[X1,o.m*X1+o.b]];
+  ln=`<line x1=${sx(pa[0][0])} y1=${sy(pa[0][1])} x2=${sx(pa[1][0])} y2=${sy(pa[1][1])} stroke="#ff8a1f" stroke-width=2.4 clip-path="url(#cp)" />`;
+  if(o.t==='scatter')pts=o.pts.map(p=>`<circle cx=${sx(p[0])} cy=${sy(p[1])} r=4 fill="#b48cff" stroke="#1a1024" />`).join('');
+  return `<svg class=plot viewBox="0 0 ${W} ${H}" role=img aria-label="graph"><defs><clipPath id=cp><rect x=${P} y=${P} width=${W-2*P} height=${H-2*P} /></clipPath></defs>${g}${ax}${ln}${pts}</svg>`}
+function tableHTML(rows){
+  const cell=c=>/^[A-Za-z]\(?[A-Za-z]?\)?$/.test(c)?`\\(${c}\\)`:esc(c);
+  return `<table class=dt>${rows.map((r,i)=>`<tr>${r.map(c=>i===0?`<th>${cell(c)}</th>`:`<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</table>`}
+function mathBlock(s){ // sodda matn + \( \) formulalar, qatorlar bo'yicha
+  return esc(s.replace(/\\\[[\s\S]*?\\\]/g,x=>x.replace(/\n/g,' '))).replace(/\n/g,'<br>')}
+function qhtml(body){
+  body=String(body??'');
+  if(!hasTex(body)&&!/\[\[(table|plot)/.test(body))return fmt(body).replace(/\n/g,'<br>');
+  const out=[];let rest=body,m;
+  const re=/\[\[table\]\]\n([\s\S]*?)\n\[\[\/table\]\]|\[\[plot (\{[^\n]*\})\]\]/;
+  while((m=re.exec(rest))){
+    if(m.index)out.push(`<div class=qt>${mathBlock(rest.slice(0,m.index).replace(/\n$/,''))}</div>`);
+    if(m[1])out.push(tableHTML(m[1].split('\n').map(l=>l.split('|'))));
+    else{try{out.push(`<div class=plotbox>${plotSVG(JSON.parse(m[2]))}</div>`)}catch(e){}}
+    rest=rest.slice(m.index+m[0].length).replace(/^\n/,'')}
+  if(rest.trim())out.push(`<div class=qt>${mathBlock(rest)}</div>`);
+  return out.join('')}
+const ohtml=o=>hasTex(o)?esc(o):fmt(o);
+function typeset(el){ // KaTeX yuklangan bo'lsa chizadi; bo'lmasa formulalarni oddiy matn qiladi
+  if(!el)return;
+  if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});return}catch(e){}}
+  if(window.__katexFail||!window.katex){const t=setTimeout(()=>typeset(el),600);setTimeout(()=>clearTimeout(t),4000);
+    if(window.__katexFail)el.innerHTML=el.innerHTML.replace(/\\\(|\\\)|\\\[|\\\]/g,'')}}
 // ================= MUHARRIR =================
 let EX=[],curEx=+sessionStorage.getItem('eex')||null,soff=0,tmE=null,S={tries:[],ev:[],P:{}},CF={};
 const nm=t=>`${t.profiles?.first_name||''} ${t.profiles?.last_name||''}`.trim()||'—';
@@ -372,14 +443,15 @@ async function tRoom(){
       toast('Bajarildi ✓');loadTries()}catch(x){fail(x)}};
   tmE=setInterval(tickLive,1000)}
 function drawCtl(){const e=EX.find(x=>x.id===curEx);if(!e||!$('#ctl'))return;
-  $('#ctl').innerHTML=`<div class=row><div>${exSel()}</div><div class=fit style="text-align:right"><span class="tag ${e.status==='open'?'':'y'}">${e.status}</span> ${e.released?'<span class="tag p">natija e\'lon</span>':''}</div></div>
-  <div class=sp style="margin:8px 0"><div><span class=mute>Kirish kodi</span><div class=big style="letter-spacing:.2em">${esc(codeOf(e))}</div></div><div class=acts>${e.status!=='open'?`<button data-x=open>▶ Ochish</button>`:`<button class=r data-x=closed>■ Yopish</button>`}<button class=g data-x=code>🔑 Yangi kod</button><button class=g data-x=rel>${e.released?'Natijani yashirish':"🏆 Natijani e'lon qilish"}</button><button class=g data-x=lock>Bloklash: ${e.lock_on_leave?'yoqilgan':'o\'chiq'}</button></div></div>
+  $('#ctl').innerHTML=`<div class=row><div>${exSel()}</div><div class=fit style="text-align:right"><span class="tag ${e.status==='open'?'':'y'}">${e.status}</span> ${e.released?'<span class="tag p">natija e\'lon</span>':''}${e.analysis_open?' <span class="tag p">tahlil ochiq</span>':''}</div></div>
+  <div class=sp style="margin:8px 0"><div><span class=mute>Kirish kodi</span><div class=big style="letter-spacing:.2em">${esc(codeOf(e))}</div></div><div class=acts>${e.status!=='open'?`<button data-x=open>▶ Ochish</button>`:`<button class=r data-x=closed>■ Yopish</button>`}<button class=g data-x=code>🔑 Yangi kod</button><button class=g data-x=rel>${e.released?'Natijani yashirish':"🏆 Natijani e'lon qilish"}</button><button class=g data-x=ana>${e.analysis_open?'Tahlilni yopish':'🔍 Tahlilni ochish'}</button><button class=g data-x=lock>Bloklash: ${e.lock_on_leave?'yoqilgan':'o\'chiq'}</button></div></div>
   <div class=row><div><label>Xabar (hammaga jonli banner bo'lib chiqadi)</label><input id=nt placeholder="Masalan: 5 daqiqadan keyin tanaffus"></div><button class="fit g" data-x=note>📣 Yuborish</button></div>
   <div class=row style="margin-top:6px"><div><label>Hamma faol o'quvchilarga qo'shimcha vaqt (daq)</label><input id=xm type=number value=5 min=1></div><button class="fit g" data-x=ext>⏱ Vaqt qo'shish</button><button class="fit r" data-x=finall>Hammasini yakunlash</button></div>`;
   $('#sm').onchange=async()=>{curEx=+$('#sm').value;sessionStorage.setItem('eex',curEx);drawCtl();await loadTries()};
   $('#ctl').querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const x=b.dataset.x;try{
     if(x==='open'||x==='closed')await upd({status:x});
     else if(x==='rel')await upd({released:!e.released});
+    else if(x==='ana'){if(!e.analysis_open&&!confirm("Tahlil ochilsa o'quvchilar o'z savollarini va to'g'ri javoblarni ko'radi. Ochilsinmi?"))return;await upd({analysis_open:!e.analysis_open})}
     else if(x==='lock')await upd({lock_on_leave:!e.lock_on_leave});
     else if(x==='code'){if(!confirm("Yangi kod beriladi. Eski kod bilan yangi o'quvchilar kira olmaydi. Davom?"))return;const c=String(Math.floor(100000+Math.random()*900000));const{error}=await sb.from('exam_codes').update({code:c}).eq('exam_id',e.id);if(error)throw error;await loadEx();drawCtl()}
     else if(x==='note'){const v=$('#nt').value.trim();if(!v)return;const{error}=await sb.from('notices').insert({exam_id:e.id,body:v});if(error)throw error;$('#nt').value='';toast('Xabar yuborildi ✓')}
@@ -462,11 +534,12 @@ async function tRes(){
     ${dn.map((t,i)=>{const r=t.result;return `<div class=card><div class=sp><b>${i+1}. ${esc(nm(t))}</b><span class=big>${r.total}</span></div><small class=mute>${esc(t.profiles?.email||'')}</small>
      <p style="margin:6px 0">English <b>${r.english_score}</b> ${lvTag(r.english_level)} · Math <b>${r.math_score}</b> ${lvTag(r.math_level)}</p><p class="mute sm" style="margin:0">Tavsiya: <b style="color:var(--orange2)">${esc(G(r))}</b></p>
      <details><summary class=mute>Qiyinlik bo'yicha</summary><div class=scroll><table><tr><th></th><th>easy</th><th>medium</th><th>hard</th></tr>${['english','math'].map(s=>`<tr><td>${s}</td>${['easy','medium','hard'].map(d=>{const x=r[s+'_'+d]||{ok:0,n:0};return `<td>${x.ok}/${x.n}</td>`}).join('')}</tr>`).join('')}</table><table><tr><th>Mavzu guruhi</th><th>To'g'ri</th></tr>${Object.keys(r).filter(k=>k.startsWith('d_')).map(k=>{const x=r[k],dm=k.split('_')[2];return `<tr><td>${esc(DN[dm]||dm)}</td><td>${x.ok}/${x.n} <span class=mute>(${Math.round(x.ok/x.n*100)}%)</span></td></tr>`}).join('')}</table></div></details>
-     <button class="g s" data-rt=${t.id} style="margin-top:8px">↺ Qayta test berish</button></div>`}).join('')}
+     <button class="g s" data-rv=${t.id} style="margin-top:8px">🔍 Tahlil</button> <button class="g s" data-rt=${t.id} style="margin-top:8px">↺ Qayta test berish</button></div>`}).join('')}
     ${rest.length?`<div class=card><h3>Tugatmaganlar</h3>${rest.map(t=>`<div class=sp style="padding:5px 0"><span>${esc(nm(t))} <span class="tag ${t.status==='blocked'?'b':'y'}">${t.status}</span></span><button class="g s" data-rt=${t.id}>↺</button></div>`).join('')}</div>`:''}`;
     $('#cp').onclick=()=>{$('#tg').select();try{navigator.clipboard.writeText(tg)}catch(e){document.execCommand('copy')};toast('Nusxalandi ✓')};
     $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='natijalar.csv';a.click()};
     $('#rg').onclick=async()=>{try{const n=await call('ed_regrade',{p_exam:curEx});toast(n+' ta natija qayta hisoblandi ✓');draw()}catch(e){fail(e)}};
+    document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>review(+b.dataset.rv,()=>editor('res')));
     document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=async()=>{if(!confirm("Urinish o'chadi, o'quvchi qaytadan topshiradi. Davom etasizmi?"))return;const{error}=await sb.from('tries').delete().eq('id',+b.dataset.rt);if(error)fail(error);draw()})};
   $('#b').innerHTML=`<div class=card>${exSel()}</div><div id=rb></div>`;
   $('#sm').onchange=()=>{curEx=+$('#sm').value;sessionStorage.setItem('eex',curEx);draw()};
@@ -484,7 +557,7 @@ async function tBank(){
   <div class=card><input id=qs placeholder="Savol matni yoki mavzu bo'yicha qidirish…"><div id=ql></div></div>
   <details class=card><summary class=mute>Qo'shimcha savol qo'shish (JSON, ixtiyoriy)</summary><textarea id=j rows=7 placeholder='[{"section":"math","difficulty":"easy","topic":"percents","body":"Savol matni","options":["a","b","c","d"],"answer":"B"}]'></textarea><button id=im style="width:100%">Qo'shish</button><p class="mute sm">Variantsiz savol: "options":null, "answer":"47". Daraja: x^{2}, ildiz: sqrt(…).</p></details>`;
   const lst=()=>{const q=$('#qs').value.toLowerCase();const r=B.filter(x=>!q||x.body.toLowerCase().includes(q)||(x.topic||'').includes(q)).slice(0,40);
-    $('#ql').innerHTML=r.map(x=>`<div class=card style="margin:8px 0;padding:12px;${x.active?'':'opacity:.5'}"><div class=sp><span><span class="tag o">${x.section}</span> <span class="tag p">${x.difficulty}</span> <span class="mute sm">${esc(x.topic||'')}</span></span><button class="g s" data-q=${x.id}>${x.active?'O\'chirish':'Yoqish'}</button></div><div class="q sm" style="margin-top:6px">${fmt(x.body.slice(0,260))}${x.body.length>260?'…':''}</div></div>`).join('')||'<p class=mute>Hech narsa topilmadi.</p>';
+    $('#ql').innerHTML=r.map(x=>`<div class=card style="margin:8px 0;padding:12px;${x.active?'':'opacity:.5'}"><div class=sp><span><span class="tag o">${x.section}</span> <span class="tag p">${x.difficulty}</span> <span class="mute sm">${esc(x.topic||'')}</span></span><button class="g s" data-q=${x.id}>${x.active?'O\'chirish':'Yoqish'}</button></div><div class="q sm" style="margin-top:6px">${x.body.length>600?qhtml(x.body.slice(0,600))+'…':qhtml(x.body)}</div></div>`).join('')||'<p class=mute>Hech narsa topilmadi.</p>';typeset($('#ql'));
     document.querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{const it=B.find(x=>x.id==b.dataset.q);const{error}=await sb.from('bank').update({active:!it.active}).eq('id',it.id);if(error)return fail(error);it.active=!it.active;tBank()})};
   $('#qs').oninput=lst;lst();
   $('#im').onclick=async()=>{try{const a=JSON.parse($('#j').value);const{error}=await sb.from('bank').insert(a);if(error)throw error;toast('Qo\'shildi ✓');tBank()}catch(e){fail(e)}}}
