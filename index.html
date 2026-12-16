@@ -174,7 +174,8 @@ const fmt=s=>esc(s).replace(/\^\{([^}]*)\}/g,'<span class=sup>$1</span>').replac
 const LV=['—','Foundation','Developing','Normal','Strong'],LI=['','🪦','🦇','🎃','🧙'];
 const LT=['','Asoslardan boshlash kerak: oddiy savollarning ham ko\'pi xato.','Asoslar bor, lekin hali ishonchli emas. Kuchaytirish kerak.','Oddiy va o\'rta savollarni ishonchli yechadi.','Qiyin savollarni ham yecha oladi.'];
 const lvTag=l=>`<span class="tag lv${l}">${LI[l]} ${LV[l]}</span>`;
-const groupOf=r=>{const m=Math.min(r.english_level||0,r.math_level||0);return m<=1?'Foundation (noldan boshlash) guruhi':(r.english_level>=4&&r.math_level>=4)?'Ilg\'or guruh':m>=3?'Asosiy SAT guruhi':'Kuchaytirish guruhi'};
+const groupOf=(r,t=0.55)=>{const e=r.english_level>=3,m=r.math_level>=3;if(e&&m)return'Advanced guruh';const near=(l,p)=>l>=3||(p!=null&&p>=t-0.07);return near(r.english_level,r.english_p)&&near(r.math_level,r.math_p)?"Chegarada: qo'lda ko'ring":'Noldan boshlash guruhi'};
+const DN={cs:'Craft & Structure',ii:'Information & Ideas',sec:'Conventions (grammatika)',ei:'Expression of Ideas',algebra:'Algebra',advanced:'Advanced Math',data:'Problem-Solving & Data',geo:'Geometry & Trig'};
 let me=null,T=null,off=0,tm=null,cur=0,lastStage=null,stageMax=0,flags=new Set(),chans=[],busy=false,viewNo=0;
 const call=async(f,a)=>{const{data,error}=await sb.rpc(f,a||{});if(error)throw error;return data};
 const mmss=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/3600000);return (h?h+':'+String(Math.floor(ms/60000)%60).padStart(2,'0'):Math.floor(ms/60000))+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')};
@@ -232,6 +233,20 @@ function resultCard(r){
   const bar=(n,s,l)=>`<div style="margin:12px 0"><div class=sp><b>${n}</b><span><b style="color:var(--orange);font-size:1.2rem">${s}</b><span class=mute> / 800</span> ${lvTag(l)}</span></div><div class=meter><i style="width:${(s-200)/6}%"></i></div></div>`;
   return `<div style="text-align:center"><div class="mute sm">Umumiy ball</div><div class=huge>${r.total}</div><div class="mute sm">1600 dan</div></div>${bar('English',r.english_score,r.english_level)}${bar('Math',r.math_score,r.math_level)}
   <p class="mute sm" style="margin:.8em 0 0">${LI[r.english_level]} English: ${LT[r.english_level]}<br>${LI[r.math_level]} Math: ${LT[r.math_level]}</p>`}
+
+const planN=(e,s)=>Object.values(e.plan?.[s]||{}).reduce((a,b)=>a+(+b||0),0);
+function intro(e,code){setNav('');const ne=planN(e,'english'),nm=planN(e,'math');
+  app.innerHTML=`<h2>Boshlashdan oldin 🕯️</h2><div class=card><h3>${esc(e.title)}</h3>
+  <p style="margin:.4em 0">Test ikki qismdan iborat: <b>English</b> (${ne} savol, ${e.eng_min} daqiqa), keyin <b>${e.break_min} daqiqa tanaffus</b>, keyin <b>Math</b> (${nm} savol, ${e.math_min} daqiqa).</p>
+  <p class=mute style="margin:.4em 0">Bu rasmiy SAT emas: maqsad bilim darajangizni va guruhingizni aniqlash.</p></div>
+  <div class=card><h3>English savollari</h3><p class=mute style="margin:.3em 0">Har savol qisqa matn va 4 ta variantdan iborat, bitta javob to'g'ri. Savollar turlar bo'yicha ketma-ket keladi va har turda osondan qiyinga o'tadi:</p>
+  <p style="margin:.3em 0">1) So'z ma'nosi, matn tuzilishi, ikki matnni solishtirish<br>2) Asosiy g'oya, dalil tanlash, mantiqiy xulosa<br>3) Grammatika va tinish belgilari<br>4) Bog'lovchi so'zlar va ma'lumotni birlashtirish</p></div>
+  <div class=card><h3>Math savollari</h3><p class=mute style="margin:.3em 0">Algebra, Advanced Math, ma'lumotlar tahlili, geometriya. Ko'pi 4 variantli, bir qismida javobni <b>o'zingiz yozasiz</b> (butun son, masalan 24).</p></div>
+  <div class=card><h3>Qoidalar</h3><p style="margin:.3em 0">• Javobini bilmasangiz ham eng yaxshi variantni belgilang: xato uchun ball ayrilmaydi.<br>• Savollar orasida erkin yurishingiz va "belgilash" tugmasi bilan keyin qaytishingiz mumkin.<br>• Test paytida boshqa ilova yoki sahifaga o'tsangiz, test <b>bloklanadi</b>. Kalkulyator kerak bo'lsa, boshqa qurilmadan foydalaning.<br>• Vaqt serverda hisoblanadi: sahifani yangilasangiz ham vaqt to'xtamaydi.</p>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-size:1rem;color:var(--txt)"><input type=checkbox id=ok style="width:22px;height:22px;margin:0"> Qoidalarni o'qidim va tushundim</label></div>
+  <div class=row><button class="g fit" id=bk>‹ Orqaga</button><button id=go disabled>Boshlash 🎃</button></div>`;
+  $('#ok').onchange=()=>$('#go').disabled=!$('#ok').checked;$('#bk').onclick=()=>student('home');
+  $('#go').onclick=async()=>{$('#go').disabled=true;try{const id=await call('start_try',{p_exam:e.id,p_code:code});load(id)}catch(x){fail(x);student('home')}}}
 let homeEx=null;
 async function home(){
   const my=++viewNo;
@@ -248,7 +263,7 @@ async function home(){
   app.querySelectorAll('.codebox').forEach(inp=>{const btn=app.querySelector(`[data-s="${inp.id.slice(1)}"]`);
     inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,6);btn.disabled=inp.value.length!==6};
     inp.onkeydown=e=>{if(e.key==='Enter'&&!btn.disabled)btn.click()}});
-  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const id=await call('start_try',{p_exam:+b.dataset.s,p_code:$('#c'+b.dataset.s).value.trim()});load(id)}catch(e){fail(e);b.disabled=false}});
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const e=(ex||[]).find(x=>x.id==b.dataset.s);intro(e,$('#c'+b.dataset.s).value.trim())});
   app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>load(+b.dataset.c));
   if(!chans.length){const r=debounce(()=>{if(!T&&$('#ld'))home()},400);
     const c=listen('st-home',[{table:'exams'},{table:'try_signal'},{table:'notices',event:'INSERT'}],(t,p)=>{if(t==='notices')banner(p.new.body);else r()});
@@ -294,7 +309,7 @@ function render(){
   app.innerHTML=`<div class=bar><div class=sp><b>${s==='en'?'English':'Math'} · ${cur+1}/${qs.length}</b><span class=time id=t></span></div><div class=candle id=cd><i></i></div></div>
   <div class=qn>${qs.map((x,i)=>`<button data-i=${i} class="${T.answers[x.pos]?'done ':''}${flags.has(x.pos)?'flag ':''}${i==cur?'cur':''}">${i+1}</button>`).join('')}</div>
   <div class=card>${q.image?`<img src="${esc(q.image)}" alt="" style="max-width:100%;border-radius:10px;margin-bottom:8px">`:''}<div class=q>${fmt(q.body)}</div>
-  ${q.options?q.options.map((o,i)=>`<button class="opt ${a==='ABCD'[i]?'on':''}" data-a=${'ABCD'[i]}><b>${'ABCD'[i]}</b><span>${fmt(o)}</span></button>`).join(''):`<label style="margin-top:10px">Javobingizni yozing (faqat raqam yoki kasr)</label><input id=free inputmode=text placeholder="Javob" value="${esc(a)}" autocomplete=off>`}
+  ${q.options?q.options.map((o,i)=>`<button class="opt ${a==='ABCD'[i]?'on':''}" data-a=${'ABCD'[i]}><b>${'ABCD'[i]}</b><span>${fmt(o)}</span></button>`).join(''):`<label style="margin-top:10px">Javobingizni yozing (butun son)</label><input id=free inputmode=decimal placeholder="Javob" value="${esc(a)}" autocomplete=off>`}
   <button class="g s" id=fg style="margin-top:8px">${fl?'🚩 Belgi olib tashlash':'🏳️ Keyin qaytish uchun belgilash'}</button></div>`;
   setNav(`<button class=g id=pv>‹</button><button class=r id=fin>${s==='en'?'English tugadi':'Yakunlash'}</button><button id=nx>Keyingi ›</button>`);
   app.querySelectorAll('.qn button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render()});
@@ -325,7 +340,6 @@ function done(){clearInterval(tm);T=null;unsub();document.onvisibilitychange=win
 // ================= MUHARRIR =================
 let EX=[],curEx=+sessionStorage.getItem('eex')||null,soff=0,tmE=null,S={tries:[],ev:[],P:{}},CF={};
 const nm=t=>`${t.profiles?.first_name||''} ${t.profiles?.last_name||''}`.trim()||'—';
-const planN=(e,s)=>Object.values(e.plan?.[s]||{}).reduce((a,b)=>a+(+b||0),0);
 const snow=()=>Date.now()+soff;
 function editor(tab){unsub();clearInterval(tmE);tab=tab||'room';sessionStorage.setItem('etab',tab);viewNo++;
   $('#app').classList.add('wide');
@@ -403,25 +417,29 @@ function tickLive(){document.querySelectorAll('.tl').forEach(el=>{const t=S.trie
   el.textContent=s==='en'?mmss(t.ee-n)+' qoldi':s==='br'?mmss(t.be-n)+' tanaffus':s==='ma'?mmss(t.me-n)+' qoldi':''})}
 
 // ---------- MOCKLAR ----------
-const PRESETS={short:[[6,8,4],[6,9,5]],mid:[[8,10,6],[8,12,7]],full:[[10,14,8],[10,16,10]]};
+const PRESETS={short:{e:[4,4,4,3],m:[4,4,2,2],en:15,ma:20},sat:{e:[8,7,7,5],m:[8,8,3,3],en:32,ma:35},long:{e:[12,10,10,8],m:[10,10,5,5],en:50,ma:50}};
+const EDOM=['cs','ii','sec','ei'],MDOM=['algebra','advanced','data','geo'];
 async function tMocks(){
   await loadEx();
-  const{data:bk}=await sb.from('bank').select('section,difficulty').eq('active',true);const C={};(bk||[]).forEach(r=>{const k=r.section+'_'+r.difficulty;C[k]=(C[k]||0)+1});
-  const av=s=>['easy','medium','hard'].map(d=>C[s+'_'+d]||0).join(' / ');
+  const{data:bk}=await sb.from('bank').select('section,domain').eq('active',true);const C={};(bk||[]).forEach(r=>{const k=r.section+'_'+r.domain;C[k]=(C[k]||0)+1});
+  const inp=(s,d,i)=>`<div><label>${DN[d]} <span class=mute>(bankda ${C[s+'_'+d]||0})</span></label><input id=${s[0]}${i} type=number min=0></div>`;
   $('#b').innerHTML=`<div class=card><h3>Yangi mock</h3><input id=t placeholder="Nomi (masalan: Dekabr placement)">
-  <div class=row style="margin:6px 0"><button class="g s fit" data-p=short>Qisqa</button><button class="g s fit" data-p=mid>O'rta</button><button class="g s fit" data-p=full>To'liq</button><span class="mute sm fit">tayyor sozlamalar</span></div>
-  <label>English: easy / medium / hard · bankda ${av('english')}</label><div class=row><input id=ee type=number min=0><input id=em type=number min=0><input id=eh type=number min=0></div>
-  <label>Math: easy / medium / hard · bankda ${av('math')}</label><div class=row><input id=me type=number min=0><input id=mm type=number min=0><input id=mh type=number min=0></div>
-  <div class=row><div><label>English daq</label><input id=en type=number value=20></div><div><label>Tanaffus daq</label><input id=br type=number value=5></div><div><label>Math daq</label><input id=ma type=number value=25></div></div>
+  <div class=row style="margin:6px 0"><button class="g s fit" data-p=short>Qisqa</button><button class="g s fit" data-p=sat>SAT modul (tavsiya)</button><button class="g s fit" data-p=long>Uzun</button></div>
+  <p class="mute sm" style="margin:4px 0"><b>English</b> (SAT bo'limlari tartibida): har bo'limdan nechta savol</p><div class=row>${EDOM.map((d,i)=>inp('english',d,i)).join('')}</div>
+  <p class="mute sm" style="margin:8px 0 4px"><b>Math</b>: har bo'limdan nechta savol</p><div class=row>${MDOM.map((d,i)=>inp('math',d,i)).join('')}</div>
+  <div class=row style="margin-top:6px"><div><label>Math'da ochiq javobli savollar, %</label><input id=spr type=number min=0 max=100 value=25></div><div><label>Easy %</label><input id=mx0 type=number value=35></div><div><label>Medium %</label><input id=mx1 type=number value=40></div><div><label>Hard %</label><input id=mx2 type=number value=25></div></div>
+  <div class=row><div><label>English daq</label><input id=en type=number value=32></div><div><label>Tanaffus daq</label><input id=br type=number value=10></div><div><label>Math daq</label><input id=ma type=number value=35></div></div>
   <p class="mute sm" id=sum></p><button id=mk style="width:100%">Yaratish (kod avtomatik)</button>
-  <p class="mute sm" style="margin:6px 0 0">Har o'quvchi uchun savollar alohida, tasodifiy va mavzular bo'yicha aralash tanlanadi. Mock "draft" holatida yaratiladi, Xona sahifasida <b>Ochish</b> bosing.</p></div>
+  <p class="mute sm" style="margin:6px 0 0">Har bo'lim ichida savollar osondan qiyinga tartiblanadi. Har o'quvchiga savollar alohida tanlanadi (mavzular aralash, takrorlanmaydi). Mock "draft" holatida yaratiladi: Xona sahifasida <b>Ochish</b> bosing.</p></div>
   ${EX.map(e=>`<div class=card><div class=sp><b>${esc(e.title)}</b><span class="tag ${e.status==='open'?'':'y'}">${e.status}</span></div><p style="margin:.3em 0">Kod: <b class=big>${esc(codeOf(e))}</b></p>
-  <p class="mute sm" style="margin:0">English ${['easy','medium','hard'].map(d=>e.plan.english?.[d]||0).join('/')} · Math ${['easy','medium','hard'].map(d=>e.plan.math?.[d]||0).join('/')} · ${e.eng_min}+${e.break_min}+${e.math_min} daq</p>
+  <p class="mute sm" style="margin:0">English ${planN(e,'english')} · Math ${planN(e,'math')} savol · ${e.eng_min}+${e.break_min}+${e.math_min} daq${e.plan?.v==4?'':' · (eski format)'}</p>
   <div class=row style="margin-top:8px"><button class="g s fit" data-go=${e.id}>🎃 Xonaga</button><button class="g s fit" data-rs=${e.id}>🏆 Natijalar</button><button class="g s fit" data-del=${e.id}>O'chirish</button></div></div>`).join('')}`;
-  const setP=k=>{const[a,b]=PRESETS[k];['ee','em','eh'].forEach((id,i)=>$('#'+id).value=a[i]);['me','mm','mh'].forEach((id,i)=>$('#'+id).value=b[i]);sum()};
-  const g=id=>+$('#'+id).value||0,sum=()=>{$('#sum').textContent=`Har o'quvchiga: English ${g('ee')+g('em')+g('eh')} ta, Math ${g('me')+g('mm')+g('mh')} ta savol.`};
-  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setP(b.dataset.p));setP('short');$('#b').oninput=sum;
-  $('#mk').onclick=async()=>{const plan={english:{easy:g('ee'),medium:g('em'),hard:g('eh')},math:{easy:g('me'),medium:g('mm'),hard:g('mh')}};
+  const g=id=>+$('#'+id).value||0,sum=()=>{$('#sum').textContent=`Har o'quvchiga: English ${[0,1,2,3].reduce((a,i)=>a+g('e'+i),0)} ta, Math ${[0,1,2,3].reduce((a,i)=>a+g('m'+i),0)} ta savol.`};
+  const setP=k=>{const p=PRESETS[k];[0,1,2,3].forEach(i=>{$('#e'+i).value=p.e[i];$('#m'+i).value=p.m[i]});$('#en').value=p.en;$('#ma').value=p.ma;sum()};
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setP(b.dataset.p));setP('sat');$('#b').oninput=sum;
+  $('#mk').onclick=async()=>{const mx=[0,1,2].map(i=>g('mx'+i)),tot=mx.reduce((a,b)=>a+b,0)||100;
+    const plan={english:{},math:{},spr:Math.min(100,g('spr'))/100,mix:{easy:mx[0]/tot,medium:mx[1]/tot,hard:mx[2]/tot}};
+    EDOM.forEach((d,i)=>plan.english[d]=g('e'+i));MDOM.forEach((d,i)=>plan.math[d]=g('m'+i));
     try{const r=await call('compose_exam',{p_title:$('#t').value.trim()||'Placement mock',p_plan:plan,p_eng:g('en'),p_math:g('ma'),p_break:g('br')});curEx=r.exam;sessionStorage.setItem('eex',curEx);toast('Yaratildi ✓ Kod: '+r.code);editor('room')}catch(e){fail(e)}};
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{curEx=+b.dataset.go;sessionStorage.setItem('eex',curEx);editor('room')});
   document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{curEx=+b.dataset.rs;sessionStorage.setItem('eex',curEx);editor('res')});
@@ -431,18 +449,19 @@ async function tMocks(){
 async function tRes(){
   await loadEx();if(!EX.length){$('#b').innerHTML='<div class=card>Hali mock yo\'q.</div>';return}
   const draw=async()=>{
+    const{data:cf}=await sb.from('cfg').select('k,v');const L3=+((cf||[]).find(x=>x.k==='lv3')?.v??0.55),G=r=>groupOf(r,L3);
     const{data:tr,error}=await sb.from('tries').select('id,status,reason,result,profiles(first_name,last_name,email)').eq('exam_id',curEx);if(error)return fail(error);
     const dn=(tr||[]).filter(t=>t.status==='submitted'&&t.result).sort((a,b)=>b.result.total-a.result.total),rest=(tr||[]).filter(t=>t.status!=='submitted');
-    const grp={};dn.forEach(t=>{const g=groupOf(t.result);grp[g]=(grp[g]||0)+1});
-    const tg=EX.find(e=>e.id===curEx).title+'\n'+dn.map((t,i)=>`${i+1}. ${nm(t)} — ${t.result.total} (English ${t.result.english_score} ${LV[t.result.english_level]}, Math ${t.result.math_score} ${LV[t.result.math_level]}) → ${groupOf(t.result)}`).join('\n');
-    const csv='Ism,Email,English,English daraja,Math,Math daraja,Jami,Guruh\n'+dn.map(t=>[nm(t),t.profiles?.email,t.result.english_score,LV[t.result.english_level],t.result.math_score,LV[t.result.math_level],t.result.total,groupOf(t.result)].map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+    const grp={};dn.forEach(t=>{const g=G(t.result);grp[g]=(grp[g]||0)+1});
+    const tg=EX.find(e=>e.id===curEx).title+'\n'+dn.map((t,i)=>`${i+1}. ${nm(t)} — ${t.result.total} (English ${t.result.english_score} ${LV[t.result.english_level]}, Math ${t.result.math_score} ${LV[t.result.math_level]}) → ${G(t.result)}`).join('\n');
+    const csv='Ism,Email,English,English daraja,Math,Math daraja,Jami,Guruh\n'+dn.map(t=>[nm(t),t.profiles?.email,t.result.english_score,LV[t.result.english_level],t.result.math_score,LV[t.result.math_level],t.result.total,G(t.result)].map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n');
     const cnt=(k,l)=>dn.filter(t=>t.result[k]===l).length;
     $('#rb').innerHTML=`<div class=stats><div class=stat><b>${dn.length}</b><span>topshirgan</span></div><div class="stat p"><b>${dn.length?Math.round(dn.reduce((a,t)=>a+t.result.total,0)/dn.length):0}</b><span>o'rtacha jami ball</span></div>${Object.entries(grp).map(([k,v])=>`<div class="stat g"><b>${v}</b><span>${esc(k)}</span></div>`).join('')}</div>
     <div class=card><h3>Darajalar taqsimoti</h3><div class=scroll><table><tr><th></th>${[1,2,3,4].map(l=>`<th>${LI[l]} ${LV[l]}</th>`).join('')}</tr>${[['english_level','English'],['math_level','Math']].map(([k,n])=>`<tr><td><b>${n}</b></td>${[1,2,3,4].map(l=>`<td>${cnt(k,l)}</td>`).join('')}</tr>`).join('')}</table></div></div>
     <div class=card><div class=row><button class=g id=cp>Telegram uchun nusxa</button><button class=g id=dl>CSV yuklab olish</button><button class=g id=rg>Qayta hisoblash</button></div><textarea id=tg rows=4 readonly>${esc(tg)}</textarea></div>
     ${dn.map((t,i)=>{const r=t.result;return `<div class=card><div class=sp><b>${i+1}. ${esc(nm(t))}</b><span class=big>${r.total}</span></div><small class=mute>${esc(t.profiles?.email||'')}</small>
-     <p style="margin:6px 0">English <b>${r.english_score}</b> ${lvTag(r.english_level)} · Math <b>${r.math_score}</b> ${lvTag(r.math_level)}</p><p class="mute sm" style="margin:0">Tavsiya: <b style="color:var(--orange2)">${esc(groupOf(r))}</b></p>
-     <details><summary class=mute>Qiyinlik bo'yicha</summary><div class=scroll><table><tr><th></th><th>easy</th><th>medium</th><th>hard</th></tr>${['english','math'].map(s=>`<tr><td>${s}</td>${['easy','medium','hard'].map(d=>{const x=r[s+'_'+d]||{ok:0,n:0};return `<td>${x.ok}/${x.n}</td>`}).join('')}</tr>`).join('')}</table></div></details>
+     <p style="margin:6px 0">English <b>${r.english_score}</b> ${lvTag(r.english_level)} · Math <b>${r.math_score}</b> ${lvTag(r.math_level)}</p><p class="mute sm" style="margin:0">Tavsiya: <b style="color:var(--orange2)">${esc(G(r))}</b></p>
+     <details><summary class=mute>Qiyinlik bo'yicha</summary><div class=scroll><table><tr><th></th><th>easy</th><th>medium</th><th>hard</th></tr>${['english','math'].map(s=>`<tr><td>${s}</td>${['easy','medium','hard'].map(d=>{const x=r[s+'_'+d]||{ok:0,n:0};return `<td>${x.ok}/${x.n}</td>`}).join('')}</tr>`).join('')}</table><table><tr><th>Mavzu guruhi</th><th>To'g'ri</th></tr>${Object.keys(r).filter(k=>k.startsWith('d_')).map(k=>{const x=r[k],dm=k.split('_')[2];return `<tr><td>${esc(DN[dm]||dm)}</td><td>${x.ok}/${x.n} <span class=mute>(${Math.round(x.ok/x.n*100)}%)</span></td></tr>`}).join('')}</table></div></details>
      <button class="g s" data-rt=${t.id} style="margin-top:8px">↺ Qayta test berish</button></div>`}).join('')}
     ${rest.length?`<div class=card><h3>Tugatmaganlar</h3>${rest.map(t=>`<div class=sp style="padding:5px 0"><span>${esc(nm(t))} <span class="tag ${t.status==='blocked'?'b':'y'}">${t.status}</span></span><button class="g s" data-rt=${t.id}>↺</button></div>`).join('')}</div>`:''}`;
     $('#cp').onclick=()=>{$('#tg').select();try{navigator.clipboard.writeText(tg)}catch(e){document.execCommand('copy')};toast('Nusxalandi ✓')};
@@ -471,7 +490,7 @@ async function tBank(){
   $('#im').onclick=async()=>{try{const a=JSON.parse($('#j').value);const{error}=await sb.from('bank').insert(a);if(error)throw error;toast('Qo\'shildi ✓');tBank()}catch(e){fail(e)}}}
 
 // ---------- BAHOLASH ----------
-const CFG0={w_easy:1,w_medium:1.3,w_hard:1.6,lv2:.4,lv3:.6,lv4:.8,easy_min:.5,easy_normal:.7};
+const CFG0={w_easy:1,w_medium:1.2,w_hard:1.4,lv2:.35,lv3:.55,lv4:.75,easy_min:.5,easy_normal:.65};
 function calc(ok,n,C){const w=C.w_easy*ok[0]+C.w_medium*ok[1]+C.w_hard*ok[2],W=C.w_easy*n[0]+C.w_medium*n[1]+C.w_hard*n[2],p=W?w/W:0,eo=ok[0]/Math.max(n[0],1);
   const lv=(n[0]+n[1]+n[2])==0?0:(eo<C.easy_min||p<C.lv2)?1:p<C.lv3?2:eo<C.easy_normal?2:p<C.lv4?3:4;return{p,score:200+Math.round(600*p/10)*10,lv}}
 async function tCfg(){
@@ -481,16 +500,17 @@ async function tCfg(){
   <p>Har bo'lim (English, Math) alohida baholanadi. Savollar qiyinligiga qarab <b>og'irlik</b> oladi: easy ×${CF.w_easy}, medium ×${CF.w_medium}, hard ×${CF.w_hard}. To'g'ri javoblarning og'irlangan ulushi <b>p</b> (0 dan 1 gacha) bo'ladi.</p>
   <p><b>Ball</b> = 200 + 600 × p (10 ga yaxlitlanadi), ya'ni har bo'lim 200–800, jami 400–1600. Hech narsa bilmasa 200, hammasini topsa 800.</p>
   <p><b>Daraja</b> p ga qarab: ${LI[1]} Foundation p &lt; ${CF.lv2}; ${LI[2]} Developing ${CF.lv2}–${CF.lv3}; ${LI[3]} Normal ${CF.lv3}–${CF.lv4}; ${LI[4]} Strong ${CF.lv4}+. Qo'shimcha qoida: oson savollarning kamida ${CF.easy_min*100}% topilmasa Foundation, ${CF.easy_normal*100}% dan kam bo'lsa Normal bo'lmaydi (asos bo'lmasa daraja oshmaydi).</p>
-  <p><b>Guruh tavsiyasi:</b> ikki bo'limning past darajasi hal qiladi. Biri Foundation bo'lsa: noldan boshlash guruhi. Past daraja Developing: kuchaytirish guruhi. Ikkalasi Normal yoki yuqori: asosiy SAT guruhi. Ikkalasi Strong: ilg'or guruh.</p></div>
+  <p><b>Ikki guruh:</b> English ham, Math ham <b>Normal</b> yoki yuqori bo'lsa: <b>Advanced guruh</b>. Boshqalar: <b>Noldan boshlash guruhi</b>. Ikkala bo'lim Normal chegarasiga 0.07 dan kam yetmay qolgan bo'lsa, natijalarda <b>"Chegarada"</b> deb belgilanadi: bunday o'quvchilarni qo'lda ko'rib chiqing, chunki 27 savollik testda bunday farq tasodif bo'lishi mumkin.</p>
+  <p class=mute style="font-size:.85rem">Simulyatsiya bo'yicha (27 ta English savoli): faqat taxmin qilgan o'quvchi Normal chiqmaydi (~0–1%), haqiqatan Normal darajada bilgan o'quvchi ~85% hollarda Normal+ chiqadi, yarim bilgan o'quvchi ~15–35%.</p></div>
   <div class=card><h3>Sozlamalar</h3><div class=row>${F('w_easy','Easy og\'irligi')}${F('w_medium','Medium og\'irligi')}${F('w_hard','Hard og\'irligi')}</div>
   <div class=row>${F('lv2','Developing chegarasi (p)')}${F('lv3','Normal chegarasi (p)')}${F('lv4','Strong chegarasi (p)')}</div><div class=row>${F('easy_min','Foundation: easy minimum')}${F('easy_normal','Normal: easy minimum')}</div>
   <div class=row style="margin-top:8px"><button id=sv>Saqlash</button><button class=g id=rgall>Barcha natijalarni qayta hisoblash</button></div><p class="mute sm">Saqlagandan keyin eski natijalarni yangilash uchun "qayta hisoblash" ni bosing.</p></div>
-  <div class=card><h3>Sinab ko'ring</h3><p class="mute sm">Namunaviy mock (English 6/8/4 savol). Slayderlar: o'quvchi har qiyinlikdagi savollarning necha foizini topdi.</p>
+  <div class=card><h3>Sinab ko'ring</h3><p class="mute sm">Namunaviy bo'lim (English 9/11/7 savol). Slayderlar: o'quvchi har qiyinlikdagi savollarning necha foizini topdi.</p>
   <label>Easy <b id=v0></b>%</label><input type=range id=s0 min=0 max=100 value=85><label>Medium <b id=v1></b>%</label><input type=range id=s1 min=0 max=100 value=55><label>Hard <b id=v2></b>%</label><input type=range id=s2 min=0 max=100 value=20>
   <div id=simout style="margin-top:8px"></div></div>`;
   const read=()=>{const C={};Object.keys(CFG0).forEach(k=>C[k]=+$('#f_'+k).value);return C};
-  const sim=()=>{const n=[6,8,4],ok=[0,1,2].map(i=>Math.round(n[i]*$('#s'+i).value/100));[0,1,2].forEach(i=>$('#v'+i).textContent=$('#s'+i).value);
-    const r=calc(ok,n,read());$('#simout').innerHTML=`To'g'ri: ${ok[0]}/6, ${ok[1]}/8, ${ok[2]}/4 → p = <b>${r.p.toFixed(2)}</b> → <span class=big>${r.score}</span> / 800 ${lvTag(r.lv)}`};
+  const sim=()=>{const n=[9,11,7],ok=[0,1,2].map(i=>Math.round(n[i]*$('#s'+i).value/100));[0,1,2].forEach(i=>$('#v'+i).textContent=$('#s'+i).value);
+    const r=calc(ok,n,read());$('#simout').innerHTML=`To'g'ri: ${ok[0]}/9, ${ok[1]}/11, ${ok[2]}/7 → p = <b>${r.p.toFixed(2)}</b> → <span class=big>${r.score}</span> / 800 ${lvTag(r.lv)}`};
   $('#b').oninput=sim;sim();
   $('#sv').onclick=async()=>{const rows=Object.entries(read()).map(([k,v])=>({k,v}));const{error}=await sb.from('cfg').upsert(rows);if(error)return fail(error);toast('Saqlandi ✓');tCfg()};
   $('#rgall').onclick=async()=>{try{let n=0;for(const e of EX)n+=await call('ed_regrade',{p_exam:e.id});toast(n+' ta natija qayta hisoblandi ✓')}catch(e){fail(e)}}}
