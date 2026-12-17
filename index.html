@@ -111,9 +111,10 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:7px 5px
 .q.m{white-space:normal;line-height:1.55}.qt{margin:.35em 0}.katex{font-size:1.12em}.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
 .opt.rv{cursor:default;position:relative}.opt.rv em{margin-left:auto;font-style:normal;font-size:.78rem;white-space:nowrap}.opt.rv.right{border-color:#4ade80;background:#0f2a1b}.opt.rv.wrong{border-color:#f43f5e;background:#2a0f17}
 .opt.rv.right em{color:#4ade80}.opt.rv.wrong em{color:#fb7185}
-.paper{background:#fff;color:#111;border-radius:6px;padding:12px 10px;margin:12px auto;max-width:440px}.paper .katex{font-size:1em}
-.ptitle{font-weight:700;text-align:center;margin:0 0 8px;font-size:.98rem;color:#111}
-.dt{border-collapse:collapse;margin:0 auto;font-size:.95rem;width:100%;color:#111}.dt th,.dt td{border:1px solid #222;padding:6px 10px;text-align:center}.paper .dt th{background:#e6e6e6;font-weight:700;color:#111;text-transform:none;font-size:.95rem;letter-spacing:0}.paper .dt td{color:#111}
+.paper{background:linear-gradient(180deg,#150e20,#100a19);border:1px solid #5a4670;border-radius:12px;padding:12px 10px;margin:12px auto;max-width:440px;color:#f1e9fb}.paper .katex{font-size:1em}
+.ptitle{font-weight:700;text-align:center;margin:0 0 8px;font-size:.98rem;color:#ffb347}
+.dt{border-collapse:collapse;margin:0 auto;font-size:.95rem;width:100%}.dt th,.dt td{border:1px solid #6b5a82;padding:6px 10px;text-align:center;color:#f1e9fb}
+.paper .dt th{background:#2a1c3a;font-weight:700;color:#ffb347;text-transform:none;font-size:.95rem;letter-spacing:0}
 .plot{width:100%;height:auto;display:block}
 </style></head><body>
 <div id="deco" aria-hidden="true">
@@ -324,13 +325,13 @@ function render(){
   <div class=qn>${qs.map((x,i)=>`<button data-i=${i} class="${T.answers[x.pos]?'done ':''}${flags.has(x.pos)?'flag ':''}${i==cur?'cur':''}">${i+1}</button>`).join('')}</div>
   <div class=card>${q.image?`<img src="${esc(q.image)}" alt="" style="max-width:100%;border-radius:10px;margin-bottom:8px">`:''}<div class="q m">${qhtml(q.body)}</div>
   ${q.options?q.options.map((o,i)=>`<button class="opt ${a==='ABCD'[i]?'on':''}" data-a=${'ABCD'[i]}><b>${'ABCD'[i]}</b><span>${ohtml(o)}</span></button>`).join(''):`<label style="margin-top:10px">Javobingizni yozing (butun son)</label><input id=free inputmode=decimal placeholder="Javob" value="${esc(a)}" autocomplete=off>`}
-  <button class="g s" id=fg style="margin-top:8px">${fl?'🚩 Belgi olib tashlash':'🏳️ Keyin qaytish uchun belgilash'}</button></div>`;
+  <button class="g s" id=flg style="margin-top:8px">${fl?'🚩 Belgi olib tashlash':'🏳️ Keyin qaytish uchun belgilash'}</button></div>`;
   typeset(app);
   setNav(`<button class=g id=pv>‹</button><button class=r id=fin>${s==='en'?'English tugadi':'Yakunlash'}</button><button id=nx>Keyingi ›</button>`);
   app.querySelectorAll('.qn button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render()});
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>save(q.pos,a===b.dataset.a?'':b.dataset.a));
   const fr=$('#free');if(fr){let h;fr.oninput=()=>{clearTimeout(h);h=setTimeout(()=>save(q.pos,fr.value.trim(),true),500)};fr.onblur=()=>save(q.pos,fr.value.trim(),true)}
-  $('#fg').onclick=()=>{fl?flags.delete(q.pos):flags.add(q.pos);render()};
+  $("#flg").onclick=()=>{fl?flags.delete(q.pos):flags.add(q.pos);render()};
   $('#pv').onclick=()=>{cur=Math.max(0,cur-1);render()};$('#nx').onclick=()=>{cur=Math.min(qs.length-1,cur+1);render()};
   $('#fin').onclick=async()=>{const id=T.id,un=qs.filter(x=>!T.answers[x.pos]).length;
     if(!confirm((un?`Javobsiz savollar: ${un} ta. `:'')+(s==='en'?"English modulini yakunlaysizmi? Qaytib bo'lmaydi, tanaffus boshlanadi.":"Testni yakunlaysizmi? Qaytib bo'lmaydi.")))return;
@@ -387,16 +388,16 @@ function plotSVG(o){
   let X0,X1,Y0,Y1,g='',pts='',ln='';
   if(o.t==='line'){const w=o.w||12;X0=-w;X1=w;Y0=-w;Y1=w}else{X0=0;X1=o.xmax;Y0=0;Y1=o.ymax}
   const stepX=o.t==='line'?2:Math.max(1,Math.ceil((X1-X0)/9)),stepY=o.t==='line'?2:Math.max(1,Math.ceil((Y1-Y0)/8));
-  for(let x=Math.ceil(X0);x<=X1;x++){const maj=x%stepX===0;g+=`<line x1=${sx(x)} x2=${sx(x)} y1=${P} y2=${H-P} stroke="#9a9a9a" stroke-opacity=${maj?.28:.1} />`;
-    if(maj&&x!==0)g+=`<text x=${sx(x)} y=${sy(Math.max(Y0,0))+13} text-anchor=middle font-size=10 fill="#222">${x}</text>`}
-  for(let y=Math.ceil(Y0);y<=Y1;y++){const maj=y%stepY===0;g+=`<line y1=${sy(y)} y2=${sy(y)} x1=${P} x2=${W-P} stroke="#9a9a9a" stroke-opacity=${maj?.28:.1} />`;
-    if(maj&&y!==0)g+=`<text x=${sx(Math.max(X0,0))-5} y=${sy(y)+3} text-anchor=end font-size=10 fill="#222">${y}</text>`}
-  const ax=`<line x1=${P} x2=${W-P} y1=${sy(Math.max(Y0,0))} y2=${sy(Math.max(Y0,0))} stroke="#111" stroke-width=1.6 /><line y1=${P} y2=${H-P} x1=${sx(Math.max(X0,0))} x2=${sx(Math.max(X0,0))} stroke="#111" stroke-width=1.6 />
-  <text x=${W-P+4} y=${sy(Math.max(Y0,0))+4} font-size=12 fill="#111" font-style=italic>${o.xl||'x'}</text><text x=${sx(Math.max(X0,0))+5} y=${P-6} font-size=12 fill="#111" font-style=italic>${o.yl||'y'}</text>`;
+  for(let x=Math.ceil(X0);x<=X1;x++){const maj=x%stepX===0;g+=`<line x1=${sx(x)} x2=${sx(x)} y1=${P} y2=${H-P} stroke="#8a7a99" stroke-opacity=${maj?.28:.1} />`;
+    if(maj&&x!==0)g+=`<text x=${sx(x)} y=${sy(Math.max(Y0,0))+13} text-anchor=middle font-size=10 fill="#c9bcd8">${x}</text>`}
+  for(let y=Math.ceil(Y0);y<=Y1;y++){const maj=y%stepY===0;g+=`<line y1=${sy(y)} y2=${sy(y)} x1=${P} x2=${W-P} stroke="#8a7a99" stroke-opacity=${maj?.28:.1} />`;
+    if(maj&&y!==0)g+=`<text x=${sx(Math.max(X0,0))-5} y=${sy(y)+3} text-anchor=end font-size=10 fill="#c9bcd8">${y}</text>`}
+  const ax=`<line x1=${P} x2=${W-P} y1=${sy(Math.max(Y0,0))} y2=${sy(Math.max(Y0,0))} stroke="#e9ddf5" stroke-width=1.6 /><line y1=${P} y2=${H-P} x1=${sx(Math.max(X0,0))} x2=${sx(Math.max(X0,0))} stroke="#e9ddf5" stroke-width=1.6 />
+  <text x=${W-P+4} y=${sy(Math.max(Y0,0))+4} font-size=12 fill="#e9ddf5" font-style=italic>${o.xl||'x'}</text><text x=${sx(Math.max(X0,0))+5} y=${P-6} font-size=12 fill="#e9ddf5" font-style=italic>${o.yl||'y'}</text>`;
   // chiziqni ramka bilan kesish
   const pa=[[X0,o.m*X0+o.b],[X1,o.m*X1+o.b]];
-  ln=`<line x1=${sx(pa[0][0])} y1=${sy(pa[0][1])} x2=${sx(pa[1][0])} y2=${sy(pa[1][1])} stroke="#111" stroke-width=2.2 clip-path="url(#cp)" />`;
-  if(o.t==='scatter')pts=o.pts.map(p=>`<circle cx=${sx(p[0])} cy=${sy(p[1])} r=4 fill="#111" stroke="#fff" />`).join('');
+  ln=`<line x1=${sx(pa[0][0])} y1=${sy(pa[0][1])} x2=${sx(pa[1][0])} y2=${sy(pa[1][1])} stroke="#ff8a1f" stroke-width=2.4 clip-path="url(#cp)" />`;
+  if(o.t==='scatter')pts=o.pts.map(p=>`<circle cx=${sx(p[0])} cy=${sy(p[1])} r=4 fill="#b48cff" stroke="#120c1b" />`).join('');
   return `<svg class=plot viewBox="0 0 ${W} ${H}" role=img aria-label="graph"><defs><clipPath id=cp><rect x=${P} y=${P} width=${W-2*P} height=${H-2*P} /></clipPath></defs>${g}${ax}${ln}${pts}</svg>`}
 function tableHTML(rows){
   let title='';if(rows[0]&&rows[0].length===1&&rows[0][0].startsWith('#')){title=rows.shift()[0].slice(1)}
